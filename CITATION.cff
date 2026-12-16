@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use EinsumCert, its Lean 4.37.0 proofs, or its golden-vector certificates, please cite this work."
+type: software
+title: "EinsumCert: Proof-Carrying E-Graph Einsum & Tensor-Layout Compiler"
+version: "1.0.0"
+date-released: "2026-12-16"
+authors:
+  - given-names: "Jordan D."
+    family-names: "Endres"
+    email: "jdendres93@gmail.com"
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+repository-code: "https://github.com/inSeas0n/einsumcert-frontier"
+url: "https://jordanendres.com"
+license:
+  - MIT
+  - CC0-1.0
+keywords:
+  - einsum
+  - tensor-compiler
+  - e-graph
+  - formal-verification
+  - lean4
+  - z3
+  - avx-512
+  - kernelguard
+abstract: >-
+  EinsumCert v1.0.0 is a proof-carrying e-graph einsum and tensor-layout compiler
+  combining Pure-Init Lean 4.37.0 named-tensor semantics, witnessed contraction-tree
+  equality saturation, bijective hierarchical tiled and XOR-swizzled layouts,
+  RelTaylor-FP outward rational floating-point reassociation envelopes, zero-FMA
+  AVX-512F masked-tail micro-kernels, static zero-header sm_89 KernelGuard WF1-WF5
+  barrier schedules, and 3-way Lean/C11/AVX-512F/Python golden-vector refinement.

@@ -1,0 +1,82 @@
+{
+  "kernel_name": "einsumcert_tail_96x77x120",
+  "arch": "sm_89",
+  "M": 96,
+  "N": 77,
+  "K": 120,
+  "tile_m": 16,
+  "tile_n": 16,
+  "tile_k": 16,
+  "num_tiles": 8,
+  "block_threads": 256,
+  "shared_bytes": 2048,
+  "max_shared_bytes": 49152,
+  "xor_swizzle_bits": 4,
+  "divergent_return_before_sync": false,
+  "stages": [
+    {
+      "tile": 0,
+      "t_load": 0,
+      "t_barrier_raw": 1,
+      "t_compute": 2,
+      "t_barrier_war": 3
+    },
+    {
+      "tile": 1,
+      "t_load": 4,
+      "t_barrier_raw": 5,
+      "t_compute": 6,
+      "t_barrier_war": 7
+    },
+    {
+      "tile": 2,
+      "t_load": 8,
+      "t_barrier_raw": 9,
+      "t_compute": 10,
+      "t_barrier_war": 11
+    },
+    {
+      "tile": 3,
+      "t_load": 12,
+      "t_barrier_raw": 13,
+      "t_compute": 14,
+      "t_barrier_war": 15
+    },
+    {
+      "tile": 4,
+      "t_load": 16,
+      "t_barrier_raw": 17,
+      "t_compute": 18,
+      "t_barrier_war": 19
+    },
+    {
+      "tile": 5,
+      "t_load": 20,
+      "t_barrier_raw": 21,
+      "t_compute": 22,
+      "t_barrier_war": 23
+    },
+    {
+      "tile": 6,
+      "t_load": 24,
+      "t_barrier_raw": 25,
+      "t_compute": 26,
+      "t_barrier_war": 27
+    },
+    {
+      "tile": 7,
+      "t_load": 28,
+      "t_barrier_raw": 29,
+      "t_compute": 30,
+      "t_barrier_war": 31
+    }
+  ],
+  "wf1_geometry": true,
+  "wf2_shared_budget": true,
+  "wf3_uniform_barriers": true,
+  "wf4_raw_barrier_drf": true,
+  "wf5_war_barrier_drf": true,
+  "zero_header_nvrtc": true,
+  "gpu_launched": false,
+  "source_sha256": "b589180b02192db861281d51dc1acb6f3cca32437ec7d92d3c10677710864cee"
+}

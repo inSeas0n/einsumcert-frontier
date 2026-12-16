@@ -1,0 +1,183 @@
+{
+  "schema": "einsumcert.z3_report.v1",
+  "z3_version": "5.5.0",
+  "total_checks": 11,
+  "passed_checks": 11,
+  "all_passed": true,
+  "checks": [
+    {
+      "check_id": "EC1",
+      "title": "Named-Tensor 3-Chain Associativity ((A*B)*C == A*(B*C))",
+      "kind": "law",
+      "anti_vacuity": "sat",
+      "verification": "unsat",
+      "passed": true,
+      "witness": {
+        "dims": [
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "check_id": "BUG1",
+      "title": "Invalid Hadamard Axis Factorization Witness",
+      "kind": "bug_witness",
+      "anti_vacuity": null,
+      "verification": "sat",
+      "passed": true,
+      "witness": {
+        "x": [
+          0,
+          -3
+        ],
+        "y": [
+          6,
+          7
+        ],
+        "exact_sum": -21,
+        "factored_sum": -39
+      }
+    },
+    {
+      "check_id": "EC2",
+      "title": "RelTaylor-FP Outward Rational Reassociation Envelope",
+      "kind": "law",
+      "anti_vacuity": "sat",
+      "verification": "unsat",
+      "passed": true,
+      "witness": {
+        "eps_ref": "1/1000",
+        "eps_opt": "1001/1000"
+      }
+    },
+    {
+      "check_id": "BUG2",
+      "title": "IEEE-754 FP32 FPSort(8,24) Catastrophic Cancellation Drift",
+      "kind": "bug_witness",
+      "anti_vacuity": null,
+      "verification": "sat",
+      "passed": true,
+      "witness": {
+        "fp_sort": "IEEE-754 binary32 FPSort(8,24) RNE",
+        "a": "-1*(2**24)",
+        "b": "1*(2**24)",
+        "c": "1",
+        "lhs_(a+b)+c": "1",
+        "rhs_a+(b+c)": "+0.0",
+        "abs_drift": 1.0
+      }
+    },
+    {
+      "check_id": "EC3a",
+      "title": "Hierarchical 4x4 Tiled Layout Injectivity (8x13, S1=16, S0=64)",
+      "kind": "law",
+      "anti_vacuity": "sat",
+      "verification": "unsat",
+      "passed": true,
+      "witness": {
+        "rows": 8,
+        "cols": 13,
+        "tile": [
+          4,
+          4
+        ],
+        "strides": [
+          64,
+          16
+        ]
+      }
+    },
+    {
+      "check_id": "EC3b",
+      "title": "3-Bit BitVec XOR Bank-Swizzle Bijection & Involution",
+      "kind": "law",
+      "anti_vacuity": "sat",
+      "verification": "unsat",
+      "passed": true,
+      "witness": {
+        "bits": 3,
+        "banks": 8
+      }
+    },
+    {
+      "check_id": "BUG3",
+      "title": "Under-Sized Tile Stride Aliasing (S1=12 < 16)",
+      "kind": "bug_witness",
+      "anti_vacuity": null,
+      "verification": "sat",
+      "passed": true,
+      "witness": {
+        "coord_1": [
+          3,
+          4
+        ],
+        "coord_2": [
+          4,
+          0
+        ],
+        "aliased_offset": 24
+      }
+    },
+    {
+      "check_id": "EC4",
+      "title": "AVX-512F Masked Tail Zero-Padding Exactness (K=13, W=16)",
+      "kind": "law",
+      "anti_vacuity": "sat",
+      "verification": "unsat",
+      "passed": true,
+      "witness": {
+        "K": 13,
+        "W": 16,
+        "masked_lanes": 3
+      }
+    },
+    {
+      "check_id": "BUG4",
+      "title": "Unmasked AVX-512 Tail Garbage Bleed Witness",
+      "kind": "bug_witness",
+      "anti_vacuity": null,
+      "verification": "sat",
+      "passed": true,
+      "witness": {
+        "exact_sum": 42,
+        "g_tail": 1,
+        "w_tail": 1,
+        "corrupted_sum": 43
+      }
+    },
+    {
+      "check_id": "EC5",
+      "title": "KernelGuard WF4+WF5 RAW+WAR Barrier DRF Ordering",
+      "kind": "law",
+      "anti_vacuity": "sat",
+      "verification": "unsat",
+      "passed": true,
+      "witness": {
+        "schedule": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "check_id": "BUG5",
+      "title": "Missing Post-Compute WAR Barrier Tile Overwrite Race",
+      "kind": "bug_witness",
+      "anti_vacuity": null,
+      "verification": "sat",
+      "passed": true,
+      "witness": {
+        "t_load_k": 0,
+        "t_b1": 1,
+        "t_mma_k": 2,
+        "t_load_k1": 1
+      }
+    }
+  ]
+}

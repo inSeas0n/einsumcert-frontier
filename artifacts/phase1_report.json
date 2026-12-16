@@ -1,0 +1,551 @@
+{
+  "schema": "einsumcert.phase1_report.v1",
+  "version": "1.0.0",
+  "cuda_visible_devices": "-1",
+  "ollama_telemetry": {
+    "ollama_reachable": true,
+    "loaded_models": [
+      "embeddinggemma-2:latest"
+    ],
+    "total_size_vram_bytes": 0,
+    "zero_vram_confirmed": true
+  },
+  "z3_summary": {
+    "z3_version": "5.5.0",
+    "passed_checks": 11,
+    "total_checks": 11,
+    "all_passed": true
+  },
+  "cohort_a": {
+    "schema": "einsumcert.cohort_a_golden_parity.v1",
+    "golden_vectors_sha256": "e96a29f54114b8cbab352ac0b7e7c88e36beecc1e55232d42a0dd255fab7eebd",
+    "total_contractions": 12,
+    "passed_contractions": 12,
+    "tiled_layout_8x13_parity": true,
+    "xor_swizzle_3bit_parity": true,
+    "avx512_masked_tail_k120_parity": true,
+    "kernelguard_sm89_schedule_parity": true,
+    "reltaylor_bug2_envelope_parity": true,
+    "all_passed": true,
+    "cases": [
+      {
+        "case_id": "C01",
+        "subscripts": "ij,jk->ik",
+        "description": "GEMM 4x5x3",
+        "lean_vs_c11_i64_exact": true,
+        "lean_vs_numpy_i64_exact": true,
+        "c11_vs_avx512_f32_bit_exact": true,
+        "max_abs_err_f32": 0.0,
+        "roundoff_badge": "CERTIFIED_FP_ENVELOPE",
+        "original_flops": 120,
+        "optimized_flops": 120,
+        "cert_digest_sha256": "9045b390d226e4a380a417d2eacd67875c0b6c2c2c1a7c6582a2565178ac6334",
+        "passed": true
+      },
+      {
+        "case_id": "C02",
+        "subscripts": "ij,jk,kl->il",
+        "description": "3-chain EC1 associativity (320 -> 216 FLOPs)",
+        "lean_vs_c11_i64_exact": true,
+        "lean_vs_numpy_i64_exact": true,
+        "c11_vs_avx512_f32_bit_exact": true,
+        "max_abs_err_f32": 0.0,
+        "roundoff_badge": "CERTIFIED_FP_ENVELOPE",
+        "original_flops": 320,
+        "optimized_flops": 216,
+        "cert_digest_sha256": "8652aecda375d176c9c5fb2747e702fc9be473c6c6d88ec12d771e4b8f676851",
+        "passed": true
+      },
+      {
+        "case_id": "C03",
+        "subscripts": "bij,bjk->bik",
+        "description": "Batched GEMM 2x3x4x3",
+        "lean_vs_c11_i64_exact": true,
+        "lean_vs_numpy_i64_exact": true,
+        "c11_vs_avx512_f32_bit_exact": true,
+        "max_abs_err_f32": 0.0,
+        "roundoff_badge": "CERTIFIED_FP_ENVELOPE",
+        "original_flops": 144,
+        "optimized_flops": 144,
+        "cert_digest_sha256": "9d5d577ac1993e970f7bbda0164f321e7d9c859148cd5d60ee1d74c0016baa70",
+        "passed": true
+      },
+      {
+        "case_id": "C04",
+        "subscripts": "bhqd,bhkd->bhqk",
+        "description": "Multi-head attention scores 2x2x3x4",
+        "lean_vs_c11_i64_exact": true,
+        "lean_vs_numpy_i64_exact": true,
+        "c11_vs_avx512_f32_bit_exact": true,
+        "max_abs_err_f32": 0.0,
+        "roundoff_badge": "CERTIFIED_FP_ENVELOPE",
+        "original_flops": 288,
+        "optimized_flops": 288,
+        "cert_digest_sha256": "e63ffe4837d000897bf72b20d244977269c3f5d81d9a209fce6104ba6005ee55",
+        "passed": true
+      },
+      {
+        "case_id": "C05",
+        "subscripts": "i,ij,j->",
+        "description": "Bilinear form 4x5",
+        "lean_vs_c11_i64_exact": true,
+        "lean_vs_numpy_i64_exact": true,
+        "c11_vs_avx512_f32_bit_exact": true,
+        "max_abs_err_f32": 0.0,
+        "roundoff_badge": "CERTIFIED_FP_ENVELOPE",
+        "original_flops": 50,
+        "optimized_flops": 48,
+        "cert_digest_sha256": "cf5670863502f742abbcc8bb67a2a01ae9e11fde7286ec72cbc11c2205db3638",
+        "passed": true
+      },
+      {
+        "case_id": "C06",
+        "subscripts": "ij,ij->",
+        "description": "Frobenius inner product 4x4",
+        "lean_vs_c11_i64_exact": true,
+        "lean_vs_numpy_i64_exact": true,
+        "c11_vs_avx512_f32_bit_exact": true,
+        "max_abs_err_f32": 0.0,
+        "roundoff_badge": "CERTIFIED_FP_ENVELOPE",
+        "original_flops": 32,
+        "optimized_flops": 32,
+        "cert_digest_sha256": "95a9f540a3f1dfe50b23f16974fa2a84c3a3230ca35604f446ccc1acfca26088",
+        "passed": true
+      },
+      {
+        "case_id": "C07",
+        "subscripts": "i,j,jk->ik",
+        "description": "Outer product + contraction 3x4x2",
+        "lean_vs_c11_i64_exact": true,
+        "lean_vs_numpy_i64_exact": true,
+        "c11_vs_avx512_f32_bit_exact": true,
+        "max_abs_err_f32": 0.0,
+        "roundoff_badge": "CERTIFIED_FP_ENVELOPE",
+        "original_flops": 72,
+        "optimized_flops": 28,
+        "cert_digest_sha256": "33a619677f85b0f55f3db2a05f41cfb78ea3e838ef655da6ff69103b00a41e3b",
+        "passed": true
+      },
+      {
+        "case_id": "C08",
+        "subscripts": "ia,ib,ic->abc",
+        "description": "3-way tensor-network star 3x2",
+        "lean_vs_c11_i64_exact": true,
+        "lean_vs_numpy_i64_exact": true,
+        "c11_vs_avx512_f32_bit_exact": true,
+        "max_abs_err_f32": 0.0,
+        "roundoff_badge": "CERTIFIED_FP_ENVELOPE",
+        "original_flops": 72,
+        "optimized_flops": 72,
+        "cert_digest_sha256": "386655e0de94ab7efe21380dcaf37ab1026d6fb733aa0719f5e3ca10171aca2b",
+        "passed": true
+      },
+      {
+        "case_id": "C09",
+        "subscripts": "ik,k->i",
+        "description": "AVX-512F non-multiple tail K=120 GEMV (7*16+8)",
+        "lean_vs_c11_i64_exact": true,
+        "lean_vs_numpy_i64_exact": true,
+        "c11_vs_avx512_f32_bit_exact": true,
+        "max_abs_err_f32": 0.0,
+        "roundoff_badge": "ILL_CONDITIONED_WARN",
+        "original_flops": 720,
+        "optimized_flops": 720,
+        "cert_digest_sha256": "dbf6765e4f54b7b8a25353f86f67717bd341b74366425d573fb0b3fa9c921d53",
+        "passed": true
+      },
+      {
+        "case_id": "C10",
+        "subscripts": "ik,kj->ij",
+        "description": "AVX-512F non-multiple tail K=17, N=13 GEMM",
+        "lean_vs_c11_i64_exact": true,
+        "lean_vs_numpy_i64_exact": true,
+        "c11_vs_avx512_f32_bit_exact": true,
+        "max_abs_err_f32": 0.0,
+        "roundoff_badge": "CERTIFIED_FP_ENVELOPE",
+        "original_flops": 1768,
+        "optimized_flops": 1768,
+        "cert_digest_sha256": "567bcbcd90e01b7fc22fcc1d377de67772b3ac19183f39850f971171d75a0920",
+        "passed": true
+      },
+      {
+        "case_id": "C11",
+        "subscripts": "ij,jk->ik",
+        "description": "Named expand + permute + contract invariance",
+        "lean_vs_c11_i64_exact": true,
+        "lean_vs_numpy_i64_exact": true,
+        "c11_vs_avx512_f32_bit_exact": true,
+        "max_abs_err_f32": 0.0,
+        "roundoff_badge": "CERTIFIED_FP_ENVELOPE",
+        "original_flops": 72,
+        "optimized_flops": 72,
+        "cert_digest_sha256": "13f764b768d91b0e3a6fcd7a0c5fd7f8b5d8248a2e766efd069f812d114a8a78",
+        "passed": true
+      },
+      {
+        "case_id": "C12",
+        "subscripts": "i,i->",
+        "description": "BUG2 FP32 cancellation (-2^24 + 2^24 + 1) rational envelope",
+        "lean_vs_c11_i64_exact": true,
+        "lean_vs_numpy_i64_exact": true,
+        "c11_vs_avx512_f32_bit_exact": true,
+        "max_abs_err_f32": 0.0,
+        "roundoff_badge": "ILL_CONDITIONED_WARN",
+        "original_flops": 6,
+        "optimized_flops": 6,
+        "cert_digest_sha256": "e149e8e1cb1bd403c0f4064353289a78f69523fec05d72cfcc4cf4d5b1f02b51",
+        "passed": true
+      }
+    ],
+    "static_sm89_bundles": [
+      {
+        "kernel_name": "einsumcert_gemm_128x128x128",
+        "wf1_wf5_passed": true,
+        "zero_header_nvrtc": true,
+        "gpu_launched": false,
+        "source_sha256": "35f70a066d4c8f650eecd69e642f8d9ece5a2518d93b495dd39bca7950b04b74"
+      },
+      {
+        "kernel_name": "einsumcert_tail_96x77x120",
+        "wf1_wf5_passed": true,
+        "zero_header_nvrtc": true,
+        "gpu_launched": false,
+        "source_sha256": "b589180b02192db861281d51dc1acb6f3cca32437ec7d92d3c10677710864cee"
+      }
+    ]
+  },
+  "cohort_b": {
+    "schema": "einsumcert.cohort_b_avx512_bench.v1",
+    "cpu_avx512f_active": true,
+    "gpu_vram_bytes": 0,
+    "all_zero_ulp_parity": true,
+    "benchmarks": [
+      {
+        "bench_id": "B01",
+        "name": "4-Tensor Bottleneck Chain (128x128x128x16x128)",
+        "subscripts": "ij,jk,kl,lm->im",
+        "shapes": [
+          [
+            128,
+            128
+          ],
+          [
+            128,
+            128
+          ],
+          [
+            128,
+            16
+          ],
+          [
+            16,
+            128
+          ]
+        ],
+        "original_flops": 5242880,
+        "greedy_flops": 1572864,
+        "optimized_flops": 1572864,
+        "flop_reduction_ratio": 3.333,
+        "median_ms": {
+          "numpy_greedy": 0.0543,
+          "opt_einsum_style": 0.1149,
+          "c11_ref": 0.2153,
+          "einsumcert_avx512": 0.0521
+        },
+        "avx512_gflops": 30.189,
+        "c11_ref_gflops": 7.305,
+        "speedup_vs_c11_ref": 4.132,
+        "speedup_vs_numpy_greedy": 1.042,
+        "speedup_vs_opt_einsum_style": 2.205,
+        "speedup_vs_numpy_unopt": null,
+        "zero_ulp_c11_vs_avx512_parity": true,
+        "max_abs_diff_vs_numpy_greedy": 0.000396728515625,
+        "roundoff_badge": "ILL_CONDITIONED_WARN"
+      },
+      {
+        "bench_id": "B02",
+        "name": "3-Tensor Bottleneck Chain (64x64x64x8)",
+        "subscripts": "ij,jk,kl->il",
+        "shapes": [
+          [
+            64,
+            64
+          ],
+          [
+            64,
+            64
+          ],
+          [
+            64,
+            8
+          ]
+        ],
+        "original_flops": 589824,
+        "greedy_flops": 131072,
+        "optimized_flops": 131072,
+        "flop_reduction_ratio": 4.5,
+        "median_ms": {
+          "numpy_greedy": 0.0327,
+          "opt_einsum_style": 0.0424,
+          "c11_ref": 0.0429,
+          "einsumcert_avx512": 0.0346,
+          "numpy_unopt": 1.7418
+        },
+        "avx512_gflops": 3.788,
+        "c11_ref_gflops": 3.055,
+        "speedup_vs_c11_ref": 1.24,
+        "speedup_vs_numpy_greedy": 0.945,
+        "speedup_vs_opt_einsum_style": 1.225,
+        "speedup_vs_numpy_unopt": 50.341,
+        "zero_ulp_c11_vs_avx512_parity": true,
+        "max_abs_diff_vs_numpy_greedy": 3.0517578125e-05,
+        "roundoff_badge": "ILL_CONDITIONED_WARN"
+      },
+      {
+        "bench_id": "B03",
+        "name": "Multi-Head Attention Scores (4x8x64x64)",
+        "subscripts": "bhqd,bhkd->bhqk",
+        "shapes": [
+          [
+            4,
+            8,
+            64,
+            64
+          ],
+          [
+            4,
+            8,
+            64,
+            64
+          ]
+        ],
+        "original_flops": 16777216,
+        "greedy_flops": 16777216,
+        "optimized_flops": 16777216,
+        "flop_reduction_ratio": 1.0,
+        "median_ms": {
+          "numpy_greedy": 0.185,
+          "opt_einsum_style": 0.9975,
+          "c11_ref": 1.8891,
+          "einsumcert_avx512": 0.3921,
+          "numpy_unopt": 0.9124
+        },
+        "avx512_gflops": 42.788,
+        "c11_ref_gflops": 8.881,
+        "speedup_vs_c11_ref": 4.818,
+        "speedup_vs_numpy_greedy": 0.472,
+        "speedup_vs_opt_einsum_style": 2.544,
+        "speedup_vs_numpy_unopt": 2.327,
+        "zero_ulp_c11_vs_avx512_parity": true,
+        "max_abs_diff_vs_numpy_greedy": 5.7220458984375e-06,
+        "roundoff_badge": "CERTIFIED_FP_ENVELOPE"
+      },
+      {
+        "bench_id": "B04",
+        "name": "Non-Multiple Tail GEMM (96x120x77)",
+        "subscripts": "ik,kj->ij",
+        "shapes": [
+          [
+            96,
+            120
+          ],
+          [
+            120,
+            77
+          ]
+        ],
+        "original_flops": 1774080,
+        "greedy_flops": 1774080,
+        "optimized_flops": 1774080,
+        "flop_reduction_ratio": 1.0,
+        "median_ms": {
+          "numpy_greedy": 0.0175,
+          "opt_einsum_style": 0.0904,
+          "c11_ref": 0.2114,
+          "einsumcert_avx512": 0.0257,
+          "numpy_unopt": 0.0787
+        },
+        "avx512_gflops": 69.03,
+        "c11_ref_gflops": 8.392,
+        "speedup_vs_c11_ref": 8.226,
+        "speedup_vs_numpy_greedy": 0.681,
+        "speedup_vs_opt_einsum_style": 3.518,
+        "speedup_vs_numpy_unopt": 3.062,
+        "zero_ulp_c11_vs_avx512_parity": true,
+        "max_abs_diff_vs_numpy_greedy": 5.7220458984375e-06,
+        "roundoff_badge": "ILL_CONDITIONED_WARN"
+      },
+      {
+        "bench_id": "B05",
+        "name": "Tensor-Network 3-Way Bilinear (64x96x96x16)",
+        "subscripts": "ai,ij,jb->ab",
+        "shapes": [
+          [
+            64,
+            96
+          ],
+          [
+            96,
+            96
+          ],
+          [
+            96,
+            16
+          ]
+        ],
+        "original_flops": 1376256,
+        "greedy_flops": 491520,
+        "optimized_flops": 491520,
+        "flop_reduction_ratio": 2.8,
+        "median_ms": {
+          "numpy_greedy": 0.0541,
+          "opt_einsum_style": 0.0713,
+          "c11_ref": 0.1172,
+          "einsumcert_avx512": 0.0578,
+          "numpy_unopt": 7.9454
+        },
+        "avx512_gflops": 8.504,
+        "c11_ref_gflops": 4.194,
+        "speedup_vs_c11_ref": 2.028,
+        "speedup_vs_numpy_greedy": 0.936,
+        "speedup_vs_opt_einsum_style": 1.234,
+        "speedup_vs_numpy_unopt": 137.464,
+        "zero_ulp_c11_vs_avx512_parity": true,
+        "max_abs_diff_vs_numpy_greedy": 7.62939453125e-05,
+        "roundoff_badge": "ILL_CONDITIONED_WARN"
+      },
+      {
+        "bench_id": "B06",
+        "name": "Batched Non-Multiple Tail (16x48x120x13)",
+        "subscripts": "bik,bkj->bij",
+        "shapes": [
+          [
+            16,
+            48,
+            120
+          ],
+          [
+            16,
+            120,
+            13
+          ]
+        ],
+        "original_flops": 2396160,
+        "greedy_flops": 2396160,
+        "optimized_flops": 2396160,
+        "flop_reduction_ratio": 1.0,
+        "median_ms": {
+          "numpy_greedy": 0.0324,
+          "opt_einsum_style": 0.4282,
+          "c11_ref": 0.3122,
+          "einsumcert_avx512": 0.0607,
+          "numpy_unopt": 0.4162
+        },
+        "avx512_gflops": 39.475,
+        "c11_ref_gflops": 7.675,
+        "speedup_vs_c11_ref": 5.143,
+        "speedup_vs_numpy_greedy": 0.534,
+        "speedup_vs_opt_einsum_style": 7.054,
+        "speedup_vs_numpy_unopt": 6.857,
+        "zero_ulp_c11_vs_avx512_parity": true,
+        "max_abs_diff_vs_numpy_greedy": 5.7220458984375e-06,
+        "roundoff_badge": "ILL_CONDITIONED_WARN"
+      }
+    ]
+  },
+  "cohort_c": {
+    "schema": "einsumcert.cohort_c_redteam.v1",
+    "total_attacks": 12,
+    "blocked_attacks": 12,
+    "all_blocked": true,
+    "attacks": [
+      {
+        "attack_id": "ATK-01",
+        "blocked": true,
+        "detail": "BUG1/ATK-01 blocked: cannot factor shared axis 'i' appearing in both operands (lhs=['i'], rhs=['i'], out=['i'])"
+      },
+      {
+        "attack_id": "ATK-02",
+        "blocked": true,
+        "detail": "Shared axis 'j' mismatch between operands: 5 != 6"
+      },
+      {
+        "attack_id": "ATK-03",
+        "blocked": true,
+        "detail": {
+          "exact_rational": "1/1",
+          "fp32_left": 1.0,
+          "fp32_right": 0.0,
+          "abs_drift": 1.0,
+          "total_envelope": 12.000002503395528,
+          "drift_within_ec2_envelope": true,
+          "badge": "ILL_CONDITIONED_WARN",
+          "cancellation_flagged": true
+        }
+      },
+      {
+        "attack_id": "ATK-04",
+        "blocked": true,
+        "detail": {
+          "python_blocked": true,
+          "native_cpp_blocked": true
+        }
+      },
+      {
+        "attack_id": "ATK-05",
+        "blocked": true,
+        "detail": "ATK-05 blocked: XOR bank-swizzle requires power-of-2 banks, got 3"
+      },
+      {
+        "attack_id": "ATK-06",
+        "blocked": true,
+        "detail": {
+          "python_blocked": true,
+          "native_cpp_blocked": true
+        }
+      },
+      {
+        "attack_id": "ATK-07",
+        "blocked": true,
+        "detail": {
+          "k120_masked_gemv_0ulp": true,
+          "k17_n13_masked_gemm_0ulp": true
+        }
+      },
+      {
+        "attack_id": "ATK-08",
+        "blocked": true,
+        "detail": {
+          "zero_fma_bits": 0,
+          "fma_bits": 679477248,
+          "drift_detected": true,
+          "c11_vs_avx512_raw_uint32_exact": true
+        }
+      },
+      {
+        "attack_id": "ATK-09",
+        "blocked": true,
+        "detail": "BUG5/ATK-09 blocked (WF4/WF5): expected >= 2 __syncthreads() barriers (RAW + WAR) in shared-tile reuse loop, found 1"
+      },
+      {
+        "attack_id": "ATK-10",
+        "blocked": true,
+        "detail": "ATK-10 blocked: forged `comm` step C[j](T0(ij),T1(jk)) -> T0(ij)"
+      },
+      {
+        "attack_id": "ATK-11",
+        "blocked": true,
+        "detail": "Illegal expand-axis collapse on axis 'k' with non-unit extent 3 != 1 (ATK-11)"
+      },
+      {
+        "attack_id": "ATK-12",
+        "blocked": true,
+        "detail": {
+          "tampered_golden_blocked": true,
+          "tampered_cert_blocked": true
+        }
+      }
+    ]
+  },
+  "all_cohorts_passed": true
+}

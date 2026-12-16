@@ -1,0 +1,36 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "EinsumCert: Proof-Carrying E-Graph Einsum & Tensor-Layout Compiler",
+  "version": "1.0.0",
+  "datePublished": "2026-12-16",
+  "description": "Proof-carrying e-graph einsum and tensor-layout compiler with Pure-Init Lean 4.37.0 proofs, Z3 symbolic verification, zero-FMA AVX-512F masked-tail micro-kernels, static zero-header sm_89 KernelGuard WF1-WF5 schedule emission, and 3-way golden-vector differential refinement.",
+  "codeRepository": "https://github.com/inSeas0n/einsumcert-frontier",
+  "url": "https://jordanendres.com",
+  "license": "https://spdx.org/licenses/MIT.html",
+  "programmingLanguage": [
+    "Lean 4",
+    "Python",
+    "C++",
+    "CUDA"
+  ],
+  "keywords": [
+    "einsum",
+    "tensor-compiler",
+    "e-graph",
+    "formal-verification",
+    "lean4",
+    "z3",
+    "avx-512",
+    "kernelguard"
+  ],
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0007-1081-324X",
+      "givenName": "Jordan D.",
+      "familyName": "Endres",
+      "email": "jdendres93@gmail.com"
+    }
+  ]
+}

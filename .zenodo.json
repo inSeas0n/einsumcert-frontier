@@ -1,0 +1,36 @@
+{
+  "title": "EinsumCert: Proof-Carrying E-Graph Einsum & Tensor-Layout Compiler",
+  "version": "1.0.0",
+  "publication_date": "2026-12-16",
+  "upload_type": "software",
+  "description": "Proof-carrying e-graph einsum and tensor-layout compiler combining Pure-Init Lean 4.37.0 named-tensor semantics, witnessed contraction-tree equality saturation, hierarchical tiled and XOR-swizzled layout bijections, RelTaylor-FP outward rational floating-point reassociation envelopes, zero-FMA AVX-512F masked-tail micro-kernels, static zero-header sm_89 KernelGuard WF1-WF5 barrier schedules, and 3-way Lean/C11/AVX-512F/Python golden-vector differential refinement. Independent research by Jordan D. Endres; not affiliated with or endorsed by Google LLC or Google DeepMind.",
+  "creators": [
+    {
+      "name": "Endres, Jordan D.",
+      "orcid": "0009-0007-1081-324X"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "einsum",
+    "tensor-compiler",
+    "e-graph",
+    "formal-verification",
+    "lean4",
+    "z3",
+    "avx-512",
+    "kernelguard"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/inSeas0n/einsumcert-frontier",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://jordanendres.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}
