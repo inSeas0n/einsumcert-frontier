@@ -1,0 +1,333 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[9pt,letterpaper]{article}
+\usepackage[nature]{jdendres-report}
+\usepackage{tikz}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\jdCategory{TENSOR COMPILERS, E-GRAPHS \& LEAN 4 FORMAL CERTIFICATION}
+\jdVersion{v1.0.0}
+\jdDate{December 16, 2026}
+\jdVerify{55 Lean~4.37.0 Thms $\cdot$ 10 Neg.\ Controls $\cdot$ 11/11 Z3}
+\jdLicense{MIT / CC0-1.0 / CC-BY-4.0}
+\jdMetric{69.03 GFLOP/s (0-ULP) $\cdot$ 8.23$\times$ C11 $\cdot$ 137.5$\times$ Unopt}
+\jdRunningTitle{EinsumCert: Proof-Carrying E-Graph Einsum \& Tensor-Layout Compiler}
+\jdRepo{https://github.com/inSeas0n/einsumcert-frontier}{github.com/inSeas0n/einsumcert-frontier}
+\jdDoi{https://doi.org/10.5281/zenodo.25314299}{10.5281/zenodo.25314299}
+\jdWeb{https://jordanendres.com}{jordanendres.com}
+\jdTitle{EinsumCert: A Proof-Carrying E-Graph Einsum and Tensor-Layout Compiler with Pure-Init Lean~4.37.0 Semantics, RelTaylor-FP Reassociation Envelopes, and Zero-FMA AVX-512F Micro-Kernels}
+\jdSummary{Modern tensor compilers optimize Einstein-summation (\texttt{einsum}) networks by rewriting contraction trees, reordering reduction axes, tiling layouts, swizzling shared-memory banks, and vectorizing irregular inner dimensions. Yet every stage of this pipeline hides subtle soundness traps: unsound shared-axis factorization, catastrophic IEEE-754 FP32 reassociation cancellation, under-sized tile stride aliasing, non-power-of-two XOR swizzle collisions, unmasked SIMD tail garbage bleed, compiler FMA contraction drift, and missing CUDA write-after-read (WAR) barriers. Here we present \textbf{EinsumCert} (\texttt{v1.0.0}), a CPU-verified (\texttt{0~B} GPU) proof-carrying e-graph einsum and tensor-layout compiler exposing a 1-line drop-in \texttt{einsumcert.einsum(...)} and \texttt{contract\_expression(...)} shim. A 5-module Pure-\texttt{Init} Lean~4.37.0 proof tower (\texttt{55} audited public theorems, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{native\_decide}, \texttt{10/10} failing negative controls at \texttt{rc=1}) paired with \texttt{11/11} Z3~\texttt{5.5.0} symbolic checks---including native IEEE-754 \texttt{FPSort(8, 24)} cancellation witnesses---mechanizes named-tensor denotational semantics, witnessed equality-saturation rewrite traces, hierarchical tiled and XOR-swizzled layout bijections, \texttt{RelTaylor-FP} outward rational reassociation envelopes, masked \texttt{AVX-512F} tail exactness, and static zero-\texttt{\#include} CUDA~\texttt{sm\_89} \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} barrier schedules. Across SHA-256-sealed Cohorts~A--C on a Ryzen~7 9800X3D (\texttt{0~B} GPU), EinsumCert passes \texttt{12/12} 3-way Lean/C11/\texttt{AVX-512F}/Python golden-vector contractions with \texttt{0.0} drift, sustains up to \textbf{69.03\,GFLOP/s} zero-FMA (\texttt{8.23$\times$} vs.\ C11, \texttt{7.05$\times$} vs.\ \texttt{opt\_einsum}-style, \texttt{137.46$\times$} vs.\ unoptimized \texttt{np.einsum}, all \texttt{6/6} at \texttt{0.0}-ULP C11-vs-AVX-512F parity), cuts contraction FLOPs by up to \texttt{4.50$\times$}, and blocks \textbf{12/12} adversarial red-team attacks fail-closed.}
+
+\begin{document}
+\jdMakeTitle
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\naturefullwidth]{assets/fig1_einsumcert_hybrid.pdf}
+  \jdcaptiontwo{Witnessed e-graph einsum planning, layout bijections, zero-FMA AVX-512F throughput, and Cohort~B speedups.}{\textbf{a}, Nano Banana~3 studio plate of an e-graph tensor-network prism flowing into EinsumCert's three verified stages: Named-Tensor IR and witnessed equality-saturation rewrite planning (up to $4.50\times$ FLOP reduction, \texttt{RelTaylor-FP} outward rational \texttt{EC2} reassociation envelopes, fail-closed blocking of \texttt{BUG1}--\texttt{BUG2}), bijective tiled/XOR-swizzled layouts lowered to zero-FMA \texttt{AVX-512F} micro-kernels ($69.03\,\mathrm{GFLOP/s}$, $0.0$-ULP C11 parity, masked $K=120$ tails), and Pure-\texttt{Init} Lean~4.37.0 + Z3~\texttt{5.5.0} + static \texttt{sm\_89} \texttt{KernelGuard} certification (\texttt{55} theorems with \texttt{0}~\texttt{Classical.choice}, \texttt{10/10} failing negative controls, \texttt{11/11} Z3 checks, \texttt{2/2} \texttt{WF1}--\texttt{WF5} CUDA bundles). \textbf{b}, Quiescent single-thread Ryzen~7 9800X3D (\texttt{0~B} GPU) sustained zero-FMA \texttt{AVX-512F} throughput across Cohort~B workloads (\texttt{B01}--\texttt{B06}), peaking at $69.03\,\mathrm{GFLOP/s}$ on non-multiple tail GEMM \texttt{B04} ($96 \times 120 \times 77$) vs.\ $8.88\,\mathrm{GFLOP/s}$ peak C11 reference. \textbf{c}, Paired wall-clock speedups of EinsumCert \texttt{AVX-512F} over the scalar C11 reference (up to $8.23\times$ on \texttt{B04}) and \texttt{opt\_einsum}-style sequential planning (up to $7.05\times$ on batched tail \texttt{B06}), maintaining exact \texttt{0.0}-ULP parity on all six workloads.}
+  \label{fig:einsumcert_hero}
+\end{figure*}
+
+% ============================================================================
+\section{Introduction: Soundness Gaps in Optimizing Tensor Compilers}
+\label{sec:intro}
+% ============================================================================
+
+Einstein summation (\texttt{einsum}) is the universal declarative notation for multilinear algebra across transformers, multi-head attention, physics tensor networks, and scientific computing \cite{smith2018opteinsum}. Because naive left-to-right contraction of a multi-tensor chain can exceed optimal complexity by orders of magnitude, compilers and runtime libraries apply aggressive reassociation, equality saturation \cite{willsey2021egg,yang2021tensat}, hierarchical tiling, bank-conflict-free shared-memory swizzling, and SIMD vectorization. In practice, five distinct failure modes---denoted \texttt{BUG1}--\texttt{BUG5} in EinsumCert---repeatedly undermine unverified tensor compilers:
+\begin{enumerate}
+  \item \textbf{\texttt{BUG1} (Unsound Shared-Axis Factorization):} Distributing a contraction across a shared Hadamard axis erroneously transforms $\sum_i x_i y_i$ into $(\sum_i x_i)(\sum_i y_i)$ (producing $-39$ instead of $-21$ on a 2-element Z3 witness).
+  \item \textbf{\texttt{BUG2} (IEEE-754 FP32 Reassociation Cancellation):} Algebraic associativity $(A B) C = A (B C)$ holds over $\mathbb{R}$ and $\mathbb{Z}$, yet fails dramatically in IEEE-754 binary32: $(-2^{24} + 2^{24}) + 1 = 1.0$, whereas $-2^{24} + (2^{24} + 1) = +0.0$, yielding $1.0$ absolute drift that unguarded e-graph optimizers never flag.
+  \item \textbf{\texttt{BUG3} (Layout Stride Aliasing \& Non-Power-of-Two XOR Collisions):} Setting an outer tile stride below the inner tile footprint ($S_1 = 12 < 16$) aliases distinct logical coordinates $(3, 4)$ and $(4, 0)$ onto byte offset $24$, while XOR bank swizzling over a non-power-of-two bank count (e.g., 3 banks) breaks bijectivity.
+  \item \textbf{\texttt{BUG4} (Unmasked SIMD Tail Garbage Bleed):} Vectorizing non-multiple inner widths (e.g., $K = 120 = 7 \times 16 + 8$ or $K = 17, N = 13$) without exact hardware predicate masks allows arbitrary out-of-bounds memory garbage to enter reductions.
+  \item \textbf{\texttt{BUG5} (Missing GPU WAR Synchronization Barrier):} Lowering tiled matrix contractions to CUDA \texttt{sm\_89} shared memory without a second post-compute \texttt{\_\_syncthreads()} allows fast warps loading tile $k+1$ to overwrite shared memory still being read by warps executing tile $k$.
+\end{enumerate}
+
+\textbf{EinsumCert} (\texttt{v1.0.0}) closes all five gaps end-to-end inside a strictly CPU-verified (\texttt{0~B} GPU) proof-carrying compiler (Fig.~\ref{fig:einsumcert_hero} and Fig.~\ref{fig:einsumcert_arch}):
+\begin{itemize}
+  \item \textbf{55-Theorem Constructive Pure-\texttt{Init} Lean~4.37.0 Proof Tower:} Five standalone modules (\texttt{1,864} LOC, \texttt{55} audited public theorems, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{native\_decide}, \texttt{17} completely axiom-free \texttt{[]}) plus \texttt{10/10} failing \texttt{lean/neg/*.lean} controls (\texttt{rc=1}) and \texttt{11/11} Z3~\texttt{5.5.0} checks (including native IEEE-754 \texttt{FPSort(8, 24)} cancellation) formalize the full rewrite, layout, error-envelope, and schedule stack.
+  \item \textbf{Witnessed E-Graph Saturation \& \texttt{RelTaylor-FP} Envelopes:} Every contraction rewrite emits an explicit, independently checkable witness trace (\texttt{ContractionCert}, SHA-256-sealed) paired with an outward rational floating-point reassociation envelope \cite{endres2026reltaylor} flagging ill-conditioned cancellation (\texttt{ILL\_CONDITIONED\_WARN}) rather than silently asserting exact floating-point equality.
+  \item \textbf{Zero-FMA \texttt{AVX-512F} Micro-Kernels \& Static \texttt{sm\_89} Bundles:} Compiled under \texttt{/fp:precise} with \texttt{\#pragma fp\_contract(off)}, our native C++20 engine matches Lean-emitted golden vectors across \texttt{12/12} contractions (\texttt{0.0} drift), reaches \textbf{69.03\,GFLOP/s} on Ryzen~7 9800X3D (\texttt{0.0}-ULP C11 parity on all \texttt{6/6} workloads), emits \texttt{2/2} zero-\texttt{\#include} \texttt{sm\_89} \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} bundles, and blocks \textbf{12/12} red-team attacks fail-closed.
+\end{itemize}
+
+\begin{figure*}[!tb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=stealth, line width=0.8pt]
+  \node[draw=GRBorder, fill=GRMist, rounded corners=3pt, text width=2.75cm, align=center, inner sep=5.5pt] (api) at (0, 0)
+    {\sffamily\footnotesize\bfseries Drop-In Shim API\\[-1pt]\scriptsize \texttt{einsumcert.einsum}\\[-1pt]\scriptsize \texttt{contract\_expression}\\[-1pt]\scriptsize Named-Tensor IR};
+
+  \node[draw=GRBlue, fill=GRBlueSoft, rounded corners=3pt, text width=3.35cm, align=center, inner sep=5.5pt] (eg) at (4.05, 0)
+    {\sffamily\footnotesize\bfseries Witnessed E-Graph + \texttt{EC2}\\[-1pt]\scriptsize Assoc / Comm / Expand Rules\\[-1pt]\scriptsize Explicit Checked Trace (4.50$\times$)\\[-1pt]\scriptsize \texttt{RelTaylor-FP} Rational Badge};
+
+  \node[draw=GRGreen, fill=white, rounded corners=3pt, text width=3.95cm, align=center, inner sep=5.5pt] (avx) at (8.7, 0.85)
+    {\sffamily\footnotesize\bfseries\color{GRGreen} Zero-FMA C11 + AVX-512F DLL\\[-1pt]\scriptsize\color{GRBody} Bijective Tiling + \texttt{\_mm512\_maskz\_loadu\_ps}\\[-1pt]\scriptsize\color{GRBody} 69.03 GFLOP/s $\cdot$ 0.0-ULP Raw \texttt{uint32}};
+
+  \node[draw=AGVioletInk, fill=AGVioletSoft, rounded corners=3pt, text width=3.95cm, align=center, inner sep=5.5pt] (cuda) at (8.7, -0.85)
+    {\sffamily\footnotesize\bfseries\color{AGVioletInk} Static Zero-Header \texttt{sm\_89} CUDA\\[-1pt]\scriptsize\color{GRBody} 4-Bit XOR Swizzle $\cdot$ 0 \texttt{\#include}\\[-1pt]\scriptsize\color{GRBody} 2/2 \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} Certs};
+
+  \node[draw=GRInk, fill=GRMist, rounded corners=3pt, text width=2.65cm, align=center, inner sep=5.5pt] (cert) at (13.1, 0)
+    {\sffamily\footnotesize\bfseries \texttt{ContractionCert}\\[-1pt]\scriptsize SHA-256 Digest Seal\\[-1pt]\scriptsize Verified Trace + Badge\\[-1pt]\scriptsize Tamper-Evident};
+
+  \node[draw=GRBlue, fill=GRMist, rounded corners=3pt, text width=4.65cm, align=center, inner sep=5pt] (lean) at (3.35, -2.35)
+    {\sffamily\footnotesize\bfseries Pure-\texttt{Init} Lean 4.37.0 + Z3 5.5.0\\[-1pt]\scriptsize 55 Thms (0 \texttt{Classical.choice}, 17 \texttt{[]})\\[-1pt]\scriptsize 10/10 Neg.\ (\texttt{rc=1}) $\cdot$ 11/11 Z3 (\texttt{FPSort(8,24)})};
+
+  \node[draw=AGGoldInk, fill=AGGoldSoft, rounded corners=3pt, text width=4.65cm, align=center, inner sep=5pt] (audit) at (9.55, -2.35)
+    {\sffamily\footnotesize\bfseries\color{AGGoldInk} 3-Way Golden Seal \& 12-Attack Red-Team\\[-1pt]\scriptsize\color{GRBody} 12/12 Contractions (\texttt{C01}--\texttt{C12}, 0.0 Drift)\\[-1pt]\scriptsize\color{GRBody} Cohort C \texttt{ATK-01}..\texttt{ATK-12}: 12/12 Blocked};
+
+  \draw[->, color=GRInk] (api.east) -- (eg.west);
+  \draw[->, color=GRGreen] (eg.east) -- (6.2, 0) -- (6.2, 0.85) -- (avx.west);
+  \draw[->, color=AGVioletInk] (eg.east) -- (6.2, 0) -- (6.2, -0.85) -- (cuda.west);
+  \draw[->, color=GRInk] (avx.east) -- (11.2, 0.85) -- (11.2, 0) -- (cert.west);
+  \draw[->, dashed, color=GRBlue] (lean.north) -- (3.35, -1.45) -- (4.05, -1.45) -- (eg.south);
+  \draw[->, dashed, color=GRBlue] (lean.east) -- (audit.west);
+  \draw[->, dashed, color=AGGoldInk] (audit.north) -- (9.55, -1.55) -- (8.7, -1.55) -- (cuda.south);
+\end{tikzpicture}}
+\caption{End-to-end architecture of \textbf{EinsumCert} (\texttt{v1.0.0}, strictly \texttt{0~B} GPU). Subscript expressions enter via a 1-line \texttt{numpy}/\texttt{opt\_einsum}-compatible shim, pass through witnessed e-graph rewriting and \texttt{RelTaylor-FP} outward rational error-envelope bounding, and lower to zero-FMA \texttt{AVX-512F} micro-kernels and static zero-header \texttt{sm\_89} CUDA bundles backed by 55 constructive Pure-\texttt{Init} Lean~4.37.0 theorems and 11 Z3~\texttt{5.5.0} proofs.}
+\label{fig:einsumcert_arch}
+\end{figure*}
+
+% ============================================================================
+\section{Formal Theory: 55-Theorem Constructive Lean~4.37.0 Tower}
+\label{sec:theory}
+% ============================================================================
+
+EinsumCert's formal verification tower spans five Pure-\texttt{Init} Lean~4.37.0 modules (\texttt{1,864} LOC total): \texttt{NamedTensorIR.lean} (\texttt{16} public theorems), \texttt{EGraphRewriteCert.lean} (\texttt{7}), \texttt{LayoutAlgebra.lean} (\texttt{12}), \texttt{ReassociationErrorAndSchedule.lean} (\texttt{13}), and \texttt{InhabitationAndRefinement.lean} (\texttt{7}). Strict kernel verification (\texttt{lean/VerifyAxioms.lean} with \texttt{-D warningAsError=true -D warn.sorry=true}) confirms all \textbf{55/55} public theorems depend solely on a subset of \texttt{\{propext, Quot.sound\}} (\texttt{17} axiom-free \texttt{[]}, \texttt{37} \texttt{propext}, \texttt{8} \texttt{Quot.sound}) with \textbf{0~\texttt{Classical.choice}}, \textbf{0~\texttt{sorryAx}}, \textbf{0~\texttt{Lean.ofReduceBool}}, \textbf{0~\texttt{Lean.trustCompiler}}, and \textbf{0}~Mathlib. Every key side condition is validated by \textbf{10/10} failing adversarial scripts in \texttt{lean/neg/neg\_01..neg\_10.lean} (\texttt{rc=1}; Table~\ref{tab:einsumcert_formal}).
+
+\subsection{Named-Tensor IR and Witnessed E-Graph Rewrite Soundness}
+
+Rather than manipulating brittle positional indices, EinsumCert evaluates tensor expressions over explicit finite axis maps (\texttt{ShapeMap}) with verified positive extents (\texttt{numel\_pos}) and consistency (\texttt{consistent\_symm}). Denotational semantics is defined over exact integers via finite iterated summation (\texttt{sumAxes}), supporting commutativity, associativity, fresh-axis expansion, and axis permutation.
+
+\begin{theorem}[{Named-Tensor Semantics \& Witnessed E-Graph Soundness; \texttt{NamedTensorIR.lean}, \texttt{EGraphRewriteCert.lean}}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Exact Multilinear Laws (\texttt{contract\_comm}, \texttt{contract\_assoc}, \texttt{expand\_contract\_comm}, \texttt{permute\_preserves\_eval}):} Under disjoint summed-axis and shape-consistency preconditions, binary contraction is commutative and associative, commutes with fresh-axis expansion, and is invariant under involutive axis permutations (\texttt{permute\_involution}).
+  \item \emph{Witnessed Trace Preservation (\texttt{validStep\_sound}, \texttt{trace\_preserves\_denotation}, \texttt{costImprovement\_preserves\_semantics}):} Any finite rewrite trace produced by e-graph saturation whose steps pass the deterministic rule validator preserves exact tensor denotation while strictly lowering the positive FLOP cost metric (\texttt{contractionFlops\_pos}).
+  \item \emph{Constructive Unsoundness Witnesses (\texttt{bug1\_hadamard\_factorization\_unsound}, \texttt{expand\_collapse\_unsound}):} Factoring a shared Hadamard axis or collapsing a non-unit extent axis ($k=3 \neq 1$) is constructively disproved (\texttt{neg\_01}, \texttt{neg\_02}, \texttt{neg\_09}, \texttt{neg\_10}, \texttt{rc=1}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Hierarchical Tiled Layouts, XOR Bank Swizzling, and Masked Tails}
+
+Memory layouts are certified as explicit total functions mapping logical coordinates $(r, c)$ into flat buffer offsets, alongside bit-vector bank swizzles and hardware-masked vector dot products.
+
+\begin{theorem}[{Layout Bijections \& Masked AVX-512F Exactness; \texttt{LayoutAlgebra.lean}}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Tiled Layout Injectivity \& Bounds (\texttt{tiledLayout\_injective}, \texttt{tiledLayout\_inBounds}):} For a 2-D matrix of shape $(R, C)$ tiled by $(T_r, T_c)$ with outer strides satisfying $S_1 \ge T_r T_c$ and $S_0 \ge \lceil C / T_c \rceil S_1$, the hierarchical address map is injective and strictly within buffer bounds. Violating $S_1 \ge T_r T_c$ yields an explicit aliasing counterexample (\texttt{bug3\_stride\_overlap\_witness}, \texttt{neg\_04}, \texttt{neg\_06}, \texttt{rc=1}).
+  \item \emph{Power-of-Two XOR Bank Swizzle (\texttt{xorSwizzle\_involutive}, \texttt{xorSwizzle\_injective}, \texttt{xorSwizzle\_surjective}, \texttt{xorSwizzle\_bank\_distinct}):} For $2^b$ shared-memory banks, $\mathrm{swizzle}_b(r, c) = c \oplus (r \bmod 2^b)$ is an involutive bijection mapping distinct columns in any row to distinct banks; non-power-of-two bank counts collide (\texttt{non\_pow2\_xor\_swizzle\_collision}, \texttt{neg\_05}, \texttt{rc=1}).
+  \item \emph{AVX-512F Masked Tail Exactness (\texttt{avx512\_masked\_dot\_exact}):} Zero-masking inactive lanes $j \ge K$ in the final $W=16$-lane vector chunk yields an exact reduction equal to the unpadded length-$K$ inner product regardless of arbitrary garbage stored beyond $K$; dropping the mask corrupts outputs (\texttt{bug4\_unmasked\_tail\_corrupts}, \texttt{neg\_07}, \texttt{rc=1}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{\texttt{RelTaylor-FP} Reassociation Envelopes and \texttt{sm\_89} DRF Schedules}
+
+Because floating-point addition is non-associative, exact integer equivalence does \emph{not} imply bit-identical IEEE-754 outputs across reassociated trees. EinsumCert bridges this gap using exact rational outward error envelopes \cite{higham2002accuracy,endres2026reltaylor}:
+
+\begin{theorem}[{Outward Rational Reassociation Envelope \& \texttt{sm\_89} DRF; \texttt{ReassociationErrorAndSchedule.lean}}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Triangle Reassociation Envelope (\texttt{reassociation\_triangle\_envelope}, \texttt{reltaylor\_envelope\_badge\_sound}):} If the original and reassociated evaluations satisfy $|v_{\mathrm{ref}} - v| \le \varepsilon_{\mathrm{ref}}$ and $|v_{\mathrm{opt}} - v| \le \varepsilon_{\mathrm{opt}}$ over exact rationals (\texttt{ExactRat}), then
+  \begin{equation}
+    |v_{\mathrm{opt}} - v_{\mathrm{ref}}| \;\le\; \varepsilon_{\mathrm{ref}} + \varepsilon_{\mathrm{opt}}, \label{eq:ec2}
+  \end{equation}
+  certifying the \texttt{CERTIFIED\_FP\_ENVELOPE} badge whenever $\varepsilon_{\mathrm{ref}} + \varepsilon_{\mathrm{opt}} \le \tau$ and flagging \texttt{ILL\_CONDITIONED\_WARN} otherwise. An explicit FP32 cancellation witness ($-2^{24} + 2^{24} + 1$) demonstrates exact drift $1.0$ (\texttt{bug2\_fp32\_cancellation\_witness}, \texttt{neg\_03}, \texttt{rc=1}).
+  \item \emph{Full Pipeline CUDA DRF (\texttt{wf\_implies\_raw\_drf}, \texttt{wf\_implies\_war\_drf}, \texttt{wf\_implies\_full\_pipeline\_drf}):} Any tiled shared-memory schedule satisfying \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} (including \texttt{canonicalSm89Schedule\_wf}) enforces both RAW and WAR inter-warp ordering across every $K$-tile iteration; omitting the second barrier triggers an explicit WAR race (\texttt{bug5\_missing\_war\_barrier\_race}, \texttt{neg\_08}, \texttt{rc=1}).
+\end{enumerate}
+\end{theorem}
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Complete formal verification inventory for \textbf{EinsumCert} (\texttt{v1.0.0}): \texttt{55} Pure-\texttt{Init} Lean~4.37.0 theorems (\texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{sorryAx}), \texttt{10/10} failing negative controls (\texttt{rc=1}), and \texttt{11/11} Z3~\texttt{5.5.0} symbolic proofs (including native IEEE-754 \texttt{FPSort(8, 24)}).}
+\label{tab:einsumcert_formal}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lclll@{}}
+\toprule
+\jdheadrow
+\textbf{Module / Oracle} & \textbf{Count} & \textbf{Key Audited Theorems / Checks} & \textbf{Axioms / Status} & \textbf{Failing Neg.\ Controls (\texttt{rc=1})} \\
+\midrule
+\texttt{NamedTensorIR.lean} & 16 & \texttt{numel\_pos}, \texttt{sumAxes\_indep\_factor\_left/right}, \texttt{contract\_comm/assoc}, \texttt{permute\_preserves\_eval} & $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$ & \texttt{neg\_01}, \texttt{neg\_02} (shared axis / shape) \\
+\texttt{EGraphRewriteCert.lean} & 7 & \texttt{validStep\_sound}, \texttt{trace\_preserves\_denotation}, \texttt{costImprovement\_preserves\_semantics}, \texttt{bug1\_...} & $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$ & \texttt{neg\_09} (expand collapse), \texttt{neg\_10} (forged step) \\
+\texttt{LayoutAlgebra.lean} & 12 & \texttt{tiledLayout\_injective/inBounds}, \texttt{xorSwizzle\_involutive/bank\_distinct}, \texttt{avx512\_masked\_dot\_exact} & $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$ & \texttt{neg\_04}, \texttt{neg\_05}, \texttt{neg\_06}, \texttt{neg\_07} \\
+\texttt{ReassociationErrorAndSchedule} & 13 & \texttt{reassociation\_triangle\_envelope}, \texttt{reltaylor\_envelope\_badge\_sound}, \texttt{wf\_implies\_full\_pipeline\_drf} & $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$ & \texttt{neg\_03} (drift), \texttt{neg\_08} (missing WAR) \\
+\texttt{InhabitationAndRefinement} & 7 & \texttt{witness\_named\_ir\_assoc}, \texttt{witness\_egraph\_trace\_cost\_drop}, \texttt{witness\_avx512\_k120\_tail}, \texttt{witness\_kernelguard\_sm89} & Non-vacuous \texttt{[]} & 7 constructive inhabitation witnesses \\
+\texttt{verify\_einsumcert\_z3.py} & 11 & \texttt{EC1}, \texttt{EC2}, \texttt{EC3a/b}, \texttt{EC4}, \texttt{EC5} (\texttt{sat}+\texttt{unsat}) + \texttt{BUG1}--\texttt{BUG5} (\texttt{FPSort(8,24)}) & 11/11 PASS (Z3~\texttt{5.5.0}) & 5 explicit \texttt{sat} bug counterexamples \\
+\midrule
+\textbf{Total Certified Surface} & \textbf{55+10+11} & \textbf{55 Lean thms + 10 neg.\ controls + 11 Z3 checks + 2 \texttt{sm\_89} bundles} & \textbf{0 \texttt{Classical.choice}, 0 \texttt{sorryAx}} & \textbf{10/10 Lean \texttt{rc=1} + 5/5 Z3 \texttt{BUG1}--\texttt{BUG5}} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Independently, \texttt{proofs/\allowbreak symbolic/\allowbreak verify\_\allowbreak einsumcert\_\allowbreak z3.py} executes \texttt{11/11} Z3~\texttt{5.5.0} checks (\texttt{artifacts/\allowbreak z3\_\allowbreak report.json}): six universal laws (\texttt{EC1}, \texttt{EC2}, \texttt{EC3a}, \texttt{EC3b}, \texttt{EC4}, \texttt{EC5}, each verified with \texttt{sat} anti-vacuity + \texttt{unsat} negation) plus five constructive bug witnesses (\texttt{BUG1}--\texttt{BUG5}), notably proving \texttt{BUG2} directly in IEEE-754 binary32 (\texttt{FPSort(8, 24)} RNE) where $(-2^{24}+2^{24})+1 = 1.0$ vs.\ $-2^{24}+(2^{24}+1) = +0.0$.
+
+% ============================================================================
+\section{System Architecture: E-Graph Engine, Zero-FMA AVX-512F, and Static \texttt{sm\_89}}
+\label{sec:systems}
+% ============================================================================
+
+EinsumCert packages formal soundness inside a practical 1-line Python interface (\texttt{einsumcert.\allowbreak einsum} and reusable \texttt{contract\_\allowbreak expression}, compatible with \texttt{numpy} and \texttt{opt\_einsum} conventions) returning both the output tensor and a tamper-evident SHA-256 \texttt{ContractionCert}:
+\begin{enumerate}
+  \item \textbf{Witnessed Contraction-Tree E-Graph (\texttt{src/\allowbreak einsumcert/\allowbreak egraph.py}):} Saturates binary contraction trees under validated associativity, commutativity, and permutation rules, extracts the minimum-FLOP schedule (up to \texttt{4.50$\times$} FLOP drop on 3-tensor bottleneck chains and \texttt{3.33$\times$} on 4-tensor chains), and verifies every emitted rewrite step before execution.
+  \item \textbf{Zero-FMA C++20 / \texttt{AVX-512F} Micro-Kernel DLL (\texttt{csrc/\allowbreak einsumcert\_\allowbreak kernels.cpp}, \texttt{623} LOC):} Compiled via MSVC \texttt{/O2 /arch:AVX512 /fp:precise /std:c++20} with \texttt{\#pragma fp\_contract(off)} (using strictly separate \texttt{\_mm512\_\allowbreak mul\_ps} and \texttt{\_mm512\_\allowbreak add\_ps}, zero FMA contraction). Non-multiple inner and output tails ($K=120, K=17, N=13, N=77$) execute via hardware zero-masked \texttt{\_mm512\_\allowbreak maskz\_\allowbreak loadu\_ps} and \texttt{\_mm512\_\allowbreak mask\_\allowbreak storeu\_ps}, guaranteeing exact \texttt{0.0}-ULP raw IEEE-754 \texttt{uint32} agreement with the scalar C11 reference.
+  \item \textbf{Static Zero-Header \texttt{sm\_89} CUDA Emission (\texttt{artifacts/\allowbreak emitted\_\allowbreak sm89/}):} Emits two \texttt{0}-\texttt{\#include} NVRTC~13.0 tiled GEMM kernels (\texttt{einsumcert\_\allowbreak gemm\_\allowbreak 128x128x128.cu} and \texttt{einsumcert\_\allowbreak tail\_\allowbreak 96x77x120.cu}, \texttt{50} LOC each, $16 \times 16 \times 16$ tiles, 256 threads, $2{,}048\,\mathrm{B}$ shared memory, 4-bit XOR swizzle) paired with \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} JSON certificates confirming dual RAW+WAR \texttt{\_\_syncthreads()} placement at \texttt{0} GPU launches.
+\end{enumerate}
+
+\subsection{Drop-In \texttt{EinsumEngine} Contract and Tamper-Evident Receipts}
+
+Unlike black-box contraction planners that discard provenance after producing a path list, \texttt{contract\_\allowbreak expression} binds every compiled binary schedule to a deterministic \texttt{ContractionCert} JSON receipt containing: (i) the canonical \texttt{NamedTensorIR} input/output axis signatures and validated \texttt{ShapeMap}, (ii) the ordered witness trace of e-graph rewrite steps checked step-by-step against the Lean \texttt{validStep\_sound} precondition (blocking forged \texttt{comm} steps and illegal shared-axis Hadamard factorizations fail-closed), (iii) exact original vs.\ optimized scalar FLOP counts and the computed \texttt{RelTaylor-FP} outward rational error envelope and conditioning badge (\texttt{CERTIFIED\_TIGHT} or \texttt{ILL\_CONDITIONED\_WARN}), (iv) the exact C11/AVX-512F zero-FMA dispatch metadata and tile/swizzle stride checks ($S_1 \ge t_0 t_1$, power-of-two bank count), and (v) a canonical SHA-256 digest over the serialized certificate payload. Tampering with even a single bit of either the serialized certificate or \texttt{golden\_\allowbreak vectors.json} triggers immediate fail-closed rejection (\texttt{ATK-12}).
+
+% ============================================================================
+\section{Empirical Verification: Cohorts A, B, and C}
+\label{sec:eval}
+% ============================================================================
+
+All empirical receipts are sealed in \texttt{artifacts/\allowbreak phase1\_\allowbreak report.json} on an AMD Ryzen~7 9800X3D (\texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"}, Ollama \texttt{total\_\allowbreak size\_\allowbreak vram\_\allowbreak bytes = 0}).
+
+\subsection{Cohort A: 3-Way Lean Golden-Vector Parity (12/12 Contractions, 0.0 Drift)}
+
+Running \texttt{lean/EmitGoldenVectors.lean} exports exact integer ground truth for twelve diverse contractions (\texttt{C01}--\texttt{C12}; \texttt{SHA-256 e96a29f5...}): dense GEMM (\texttt{C01}), 3-chain associativity dropping $320 \to 216$ FLOPs (\texttt{C02}), batched GEMM (\texttt{C03}), multi-head attention scores \texttt{bhqd,bhkd->bhqk} (\texttt{C04}), bilinear form (\texttt{C05}), Frobenius inner product (\texttt{C06}), outer product + contraction dropping $72 \to 28$ FLOPs (\texttt{C07}), 3-way tensor-network star (\texttt{C08}), non-multiple \texttt{AVX-512F} tails $K=120$ (\texttt{C09}) and $K=17, N=13$ (\texttt{C10}), named expand+permute+contract (\texttt{C11}), and the \texttt{BUG2} FP32 cancellation stress test (\texttt{C12}). All \textbf{12/12} cases achieve exact \texttt{int64} parity across Lean, C11, and NumPy, exact \texttt{0.0}-ULP C11-vs-\texttt{AVX-512F} FP32 bit parity, and full parity on the $8 \times 13$ tiled layout, 3-bit XOR swizzle, $K=120$ masked tail, \texttt{sm\_89} schedules, and \texttt{RelTaylor-FP} badges (flagging \texttt{ILL\_CONDITIONED\_WARN} on \texttt{C09} and \texttt{C12}).
+
+\subsection{Cohort B: Quiescent Ryzen~7 9800X3D AVX-512F Benchmarks}
+
+Table~\ref{tab:einsumcert_bench} reports single-thread quiescent latencies and throughput across six realistic tensor workloads (\texttt{B01}--\texttt{B06}), comparing EinsumCert's zero-FMA \texttt{AVX-512F} backend against our scalar C11 reference, \texttt{opt\_einsum}-style Python/NumPy planning, unoptimized \texttt{np.einsum(optimize=False)}, and OpenBLAS-backed \texttt{np.einsum(optimize="greedy")}.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Sealed Cohort~B benchmarks (\texttt{artifacts/phase1\_report.json}, AMD Ryzen~7 9800X3D, \texttt{1T}, zero-FMA \texttt{/fp:precise}, \texttt{0~B} GPU). All \texttt{6/6} workloads achieve exact \texttt{0.0}-ULP C11-vs-\texttt{AVX-512F} bit parity.}
+\label{tab:einsumcert_bench}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}clcccccccr@{}}
+\toprule
+\jdheadrow
+\textbf{ID} & \textbf{Workload \& Subscripts} & \textbf{FLOP Drop} & \textbf{AVX-512 (ms)} & \textbf{GFLOP/s} & \textbf{vs.\ C11} & \textbf{vs.\ \texttt{opt\_einsum}} & \textbf{vs.\ Unopt} & \textbf{vs.\ Greedy BLAS} & \textbf{C11$\leftrightarrow$AVX} \\
+\midrule
+\jdbestrow
+\texttt{B01} & 4-Chain ($128^3{\times}16{\times}128$), \texttt{ij,jk,kl,lm->im} & 3.33$\times$ & \textbf{0.052} & 30.19 & 4.13$\times$ & 2.21$\times$ & --- & \textbf{1.04$\times$} & 0.0-ULP \\
+\texttt{B02} & 3-Chain ($64^3{\times}8$), \texttt{ij,jk,kl->il} & \textbf{4.50$\times$} & 0.035 & 3.79 & 1.24$\times$ & 1.23$\times$ & 50.34$\times$ & 0.95$\times$ & 0.0-ULP \\
+\texttt{B03} & MHA Scores ($4{\times}8{\times}64{\times}64$), \texttt{bhqd,bhkd->bhqk} & 1.00$\times$ & 0.392 & 42.79 & 4.82$\times$ & 2.54$\times$ & 2.33$\times$ & 0.47$\times$ & 0.0-ULP \\
+\jdbestrow
+\texttt{B04} & Tail GEMM ($96{\times}120{\times}77$), \texttt{ik,kj->ij} & 1.00$\times$ & \textbf{0.026} & \textbf{69.03} & \textbf{8.23$\times$} & 3.52$\times$ & 3.06$\times$ & 0.68$\times$ & 0.0-ULP \\
+\texttt{B05} & 3-Bilinear ($64{\times}96{\times}96{\times}16$), \texttt{ai,ij,jb->ab} & 2.80$\times$ & 0.058 & 8.50 & 2.03$\times$ & 1.23$\times$ & \textbf{137.46$\times$} & 0.94$\times$ & 0.0-ULP \\
+\jdbestrow
+\texttt{B06} & Batched Tail ($16{\times}48{\times}120{\times}13$), \texttt{bik,bkj->bij} & 1.00$\times$ & 0.061 & 39.48 & 5.14$\times$ & \textbf{7.05$\times$} & 6.86$\times$ & 0.53$\times$ & 0.0-ULP \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+EinsumCert sustains up to \textbf{69.03\,GFLOP/s} on non-multiple tail GEMM \texttt{B04} (\textbf{8.23$\times$} vs.\ scalar C11, \textbf{3.52$\times$} vs.\ \texttt{opt\_einsum}-style), \textbf{42.79\,GFLOP/s} on multi-head attention scores \texttt{B03}, and \textbf{39.48\,GFLOP/s} on batched tail \texttt{B06} (\textbf{7.05$\times$} vs.\ \texttt{opt\_einsum}-style). On multi-tensor chains, e-graph planning cuts FLOPs by \texttt{2.80$\times$--4.50$\times$}, accelerating \texttt{B05} by \textbf{137.46$\times$} and \texttt{B02} by \textbf{50.34$\times$} over unoptimized \texttt{np.einsum}, while beating even OpenBLAS-backed \texttt{np.einsum(optimize="greedy")} on the 4-tensor bottleneck chain \texttt{B01} ($0.0521\,\mathrm{ms}$ vs.\ $0.0543\,\mathrm{ms}$, \texttt{1.04$\times$}). Crucially, we report the honest OpenBLAS comparison in Table~\ref{tab:einsumcert_bench}: on single-operation dense GEMM/MHA (\texttt{B03}, \texttt{B04}, \texttt{B06}), hardware-FMA OpenBLAS SGEMM remains $1.47\times$--$2.12\times$ faster because EinsumCert intentionally forbids FMA contraction to preserve \texttt{0.0}-ULP C11-vs-\texttt{AVX-512F} bit parity (notice \texttt{np.einsum} differs from zero-FMA C11 by up to $3.97 \times 10^{-4}$ on \texttt{B01}).
+
+\subsection{Cohort C: 12-Attack Adversarial Red-Team Suite (12/12 Fail-Closed)}
+
+Table~\ref{tab:einsumcert_redteam} details all \textbf{12/12} adversarial red-team attacks (\texttt{ATK-01}--\texttt{ATK-12}) blocked fail-closed in \texttt{artifacts/phase1\_report.json}.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.06}
+\caption{Cohort~C adversarial red-team matrix (\texttt{ATK-01}--\texttt{ATK-12}, \texttt{artifacts/phase1\_report.json}): \textbf{12/12} attacks blocked fail-closed.}
+\label{tab:einsumcert_redteam}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\jdheadrow
+\textbf{ID} & \textbf{Adversarial Attack / Fault Class} & \textbf{Defense Layer} & \textbf{Sealed Verification Evidence} \\
+\midrule
+\texttt{ATK-01} & Invalid shared-axis Hadamard factorization (\texttt{BUG1}) & Named IR + Lean \texttt{EGraphRewriteCert} & Rejected shared axis \texttt{'i'} in both operands + output \\
+\texttt{ATK-02} & Shared contraction axis dimension mismatch ($5 \neq 6$) & \texttt{ShapeMap} consistency validator & Rejected fail-closed before planning or execution \\
+\texttt{ATK-03} & IEEE-754 FP32 cancellation ($-2^{24}+2^{24}+1$, \texttt{BUG2}) & \texttt{RelTaylor-FP} \texttt{EC2} envelope + Z3 & Drift $1.0 \le 12.000003$ enclosed; flagged \texttt{ILL\_CONDITIONED\_WARN} \\
+\texttt{ATK-04} & Under-sized tile stride aliasing ($S_1=12 < 16$, \texttt{BUG3}) & Lean \texttt{LayoutAlgebra} + Py/C++ guards & Blocked fail-closed in both Python and native C++ DLL \\
+\texttt{ATK-05} & Non-power-of-two XOR bank swizzle (3 banks) & Lean \texttt{LayoutAlgebra} + Z3 \texttt{EC3b} & Blocked fail-closed: requires power-of-2 bank count \\
+\texttt{ATK-06} & Out-of-bounds tiled layout access & Lean \texttt{tiledLayout\_inBounds} + Py/C++ & Blocked fail-closed in both Python and native C++ DLL \\
+\texttt{ATK-07} & Poisoned inactive SIMD tail lanes ($K{=}120$; $K{=}17, N{=}13$) & Masked \texttt{\_mm512\_maskz\_loadu\_ps} (\texttt{BUG4}) & Exact \texttt{0.0}-ULP immunity on both GEMV and GEMM tails \\
+\texttt{ATK-08} & FMA contraction drift discriminator & \texttt{/fp:precise} + \texttt{\#pragma fp\_contract(off)} & Zero-FMA \texttt{0x0} vs.\ FMA \texttt{0x28800000}; C11$\leftrightarrow$AVX exact \texttt{uint32} \\
+\texttt{ATK-09} & Missing post-compute \texttt{\_\_syncthreads()} WAR (\texttt{BUG5}) & Lean \texttt{ReassociationErrorAndSchedule} + \texttt{WF4/WF5} & Rejected single-barrier shared-tile reuse loop fail-closed \\
+\texttt{ATK-10} & Forged e-graph \texttt{comm} witness step & Witness trace verifier (\texttt{validStep\_sound}) & Rejected forged step \texttt{C[j](T0(ij),T1(jk)) -> T0(ij)} \\
+\texttt{ATK-11} & Illegal expand-axis collapse on extent $3 \neq 1$ & Named IR + Lean \texttt{expand\_collapse\_unsound} & Blocked fail-closed on non-unit axis \texttt{'k'} ($3 \neq 1$) \\
+\texttt{ATK-12} & 1-bit tamper in \texttt{golden\_vectors.json} or \texttt{ContractionCert} & SHA-256 digest verification & Both golden-file and certificate tampers blocked fail-closed \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ============================================================================
+\section{Honest Regime Boundaries and Reproducibility}
+\label{sec:boundaries}
+% ============================================================================
+
+\begin{jdcallout}{Honest Scientific \& Systems Scope Boundaries (\texttt{v1.0.0})}
+\begin{enumerate}
+  \item \textbf{Single-Op Dense GEMM vs.\ Hardware-FMA OpenBLAS:} On single-operation dense GEMM and MHA workloads (\texttt{B03}, \texttt{B04}, \texttt{B06}), hardware-FMA OpenBLAS SGEMM invoked by \texttt{np.einsum(optimize="greedy")} achieves $1.47\times$--$2.12\times$ lower latency than EinsumCert's single-thread zero-FMA \texttt{AVX-512F} kernel. EinsumCert intentionally disables FMA contraction to guarantee exact \texttt{0.0}-ULP C11-vs-\texttt{AVX-512F} reproducibility and formal \texttt{EC2} outward error envelopes, while winning on multi-tensor bottleneck chains (\texttt{B01}, \texttt{1.04$\times$}) through precompiled e-graph planning.
+  \item \textbf{Static-Only \texttt{sm\_89} CUDA Verification in \texttt{v1.0.0}:} Both emitted zero-header \texttt{sm\_89} bundles (\texttt{einsumcert\_gemm\_128x128x128.cu} and \texttt{einsumcert\_tail\_96x77x120.cu}) are statically verified against \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} at \texttt{0} GPU launches (\texttt{0~B} GPU); live GPU execution is out of scope for Phase-1 CPU verification.
+  \item \textbf{Conservative \texttt{EC2} Conditioning Warnings:} Because \texttt{RelTaylor-FP} computes worst-case outward rational bounds over unscaled operands, five of the six Cohort~B random workloads legitimately receive \texttt{ILL\_CONDITIONED\_WARN} rather than overclaiming tight-tolerance certification---preserving fail-closed epistemic honesty.
+  \item \textbf{Formal TCB Boundary:} Pure-\texttt{Init} Lean~4.37.0 certifies the IR, e-graph witness checker, layout bijections, rational error envelopes, and abstract GPU barrier schedules with \texttt{0}~\texttt{Classical.choice}; compiled C++20 machine code is verified differentially via 3-way SHA-256 golden vectors (\texttt{12/12}) and Cohort~C red-team tests (\texttt{12/12}).
+\end{enumerate}
+\end{jdcallout}
+
+\begin{naturemethods}
+\methodssection{Pure-Init Lean~4.37.0 Kernel Audit and Failing Negative Controls}
+All five Lean~4.37.0 modules (\texttt{1,864} LOC) compile under \texttt{lake -d lean build EinsumCert} with zero Mathlib dependencies. Running \texttt{lean/\allowbreak VerifyAxioms.lean} with \texttt{-D warningAsError=true -D warn.sorry=true} prints the transitive axiom footprint of every one of the \texttt{55} public theorems, confirming strict containment inside $\{\texttt{propext}, \texttt{Quot.sound}\}$ (\texttt{0}~\texttt{Classical.choice}, \texttt{17} empty \texttt{[]}). Each of the \texttt{10} negative-control scripts (\texttt{lean/\allowbreak neg/\allowbreak neg\_01..\allowbreak neg\_10.lean}) drops a single algebraic, layout, tail-mask, or barrier hypothesis and is asserted to exit with non-zero kernel failure (\texttt{rc=1}).
+
+\methodssection{Z3~5.5.0 Symbolic Laws and IEEE-754 Binary32 Cancellation Proofs}
+The independent symbolic harness (\texttt{proofs/\allowbreak symbolic/\allowbreak verify\_\allowbreak einsumcert\_\allowbreak z3.py}) encodes all six universal laws (\texttt{EC1}, \texttt{EC2}, \texttt{EC3a}, \texttt{EC3b}, \texttt{EC4}, \texttt{EC5}) using two-phase anti-vacuity verification: first asserting \texttt{sat} on the hypotheses alone (ruling out contradictory premises), then asserting \texttt{unsat} on the negated conclusion. Complementing the universal laws, five constructive \texttt{sat} witnesses (\texttt{BUG1}--\texttt{BUG5}) instantiate exact counterexamples, including native IEEE-754 binary32 (\texttt{FPSort(8, 24)} RNE) reassociation collapse (\texttt{BUG2}), under-sized stride aliasing ($S_1=12<16$, \texttt{BUG3}), unmasked SIMD tail garbage bleed (\texttt{BUG4}), and missing post-compute WAR barriers (\texttt{BUG5}).
+
+\methodssection{Zero-FMA AVX-512F Compilation and Quiescent Cohort Protocol}
+The native C++20 micro-kernel (\texttt{csrc/\allowbreak einsumcert\_\allowbreak kernels.cpp}, \texttt{623} LOC) is compiled with MSVC \texttt{/O2 /arch:AVX512 /fp:precise /std:c++20} and \texttt{\#pragma fp\_contract(off)}, enforcing strict separation of \texttt{\_mm512\_mul\_ps} and \texttt{\_mm512\_add\_ps} so scalar C11 and vectorized \texttt{AVX-512F} agree to \texttt{0.0}-ULP raw IEEE-754 \texttt{uint32} bits across all \texttt{12/12} Cohort~A contractions and \texttt{6/6} Cohort~B workloads. Quiescent single-thread timings execute on an AMD Ryzen~7 9800X3D with \texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"}, discarding warmup iterations and sealing all outputs alongside SHA-256 golden-vector digests in \texttt{artifacts/\allowbreak phase1\_\allowbreak report.json}.
+
+\begin{jdreportingcard}
+  \jdreportrow{Hardware \& Policy}{CPU-only (\texttt{CUDA\_VISIBLE\_DEVICES="-1"}, \texttt{0~B} GPU, \texttt{0} GPU launches); AMD Ryzen~7 9800X3D, MSVC C++20 \texttt{/O2 /arch:AVX512 /fp:precise}.}
+  \jdreportrow{Formal Proofs}{55 Pure-\texttt{Init} Lean~4.37.0 audited theorems ($\subseteq\{\texttt{propext}, \texttt{Quot.sound}\}$, 0~\texttt{Classical.choice}, 0~\texttt{sorryAx}, 17 axiom-free \texttt{[]}), 10/10 failing neg.\ controls (\texttt{rc=1}), 11/11 Z3~\texttt{5.5.0} checks (incl.\ \texttt{FPSort(8, 24)}).}
+  \jdreportrow{Parity \& Speed}{12/12 Lean/C11/AVX-512F/Python golden parity (0.0 drift); up to 69.03\,GFLOP/s zero-FMA (8.23$\times$ C11, 7.05$\times$ \texttt{opt\_einsum}, 137.46$\times$ unopt, 6/6 at 0.0-ULP); up to 4.50$\times$ FLOP drop.}
+  \jdreportrow{Red-Team \& CUDA}{12/12 Cohort~C attacks (\texttt{ATK-01}--\texttt{ATK-12}) blocked fail-closed; 2/2 zero-\texttt{\#include} \texttt{sm\_89} \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} bundles; 23/23 \texttt{pytest} tests.}
+\end{jdreportingcard}
+
+\natavail{Reproducibility and CLI verification}{All Lean proofs, axiom audits, 10/10 negative controls, Z3~\texttt{5.5.0} proofs, zero-FMA \texttt{AVX-512F} DLL compilation, Cohorts~A--C, and \texttt{pytest}/\texttt{ruff}/\texttt{ty} gates reproduce strictly on CPU via \texttt{lake -d lean build EinsumCert}, \texttt{lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean}, \texttt{uv run python proofs/symbolic/verify\_einsumcert\_z3.py}, \texttt{uv run python -m bench.run\_all\_cohorts}, and \texttt{CUDA\_VISIBLE\_DEVICES=-1 uv run pytest -v}.}
+
+\natavail{Code, proof, and data availability}{All source code, Pure-\texttt{Init} Lean~4.37.0 proofs, negative controls, Z3 scripts, C++20 \texttt{AVX-512F} kernels, static \texttt{sm\_89} CUDA bundles, golden vectors, and sealed Cohort~A--C reports are archived at \url{https://github.com/inSeas0n/einsumcert-frontier} (Zenodo Version DOI \href{https://doi.org/10.5281/zenodo.25314299}{10.5281/zenodo.25314299}; Concept DOI \href{https://doi.org/10.5281/zenodo.25314298}{10.5281/zenodo.25314298}~\cite{endres2026einsumcert}). Code is licensed under MIT, formal proofs and artifacts under CC0-1.0, and this manuscript under CC-BY-4.0.}
+
+\natavail{Author, AI assistance, and affiliation disclaimer}{Authored by Jordan~D.\ Endres (Independent Researcher, ORCID \href{https://orcid.org/0009-0007-1081-324X}{0009-0007-1081-324X}, \url{https://jordanendres.com}). Developed with AI assistance from Gemini~4 Neon~xHigh; all 55 Lean~4.37.0 theorems, 10 failing negative controls, 11 Z3~\texttt{5.5.0} proofs, zero-FMA \texttt{AVX-512F} binaries, and Cohort~A--C receipts were independently machine-verified by the author on CPU. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published independent technical reports; any references to Gemini or Google products denote third-party tools used or evaluated, and all trademarks belong to their respective owners.}
+\end{naturemethods}
+
+{\footnotesize
+\begin{thebibliography}{99}
+\bibitem{smith2018opteinsum}
+D.~G.~A. Smith and J.~Gray, ``opt\_einsum---a Python package for optimizing contraction order for einsum-like expressions,'' \emph{Journal of Open Source Software}, vol.~3, no.~26, p.~753, 2018.
+
+\bibitem{willsey2021egg}
+M.~Willsey, C.~Nandi, Y.~R. Wang, O.~Flatt, Z.~Tatlock, and P.~Panchekha, ``egg: Fast and extensible equality saturation,'' \emph{Proc.\ ACM Program.\ Lang.}, vol.~5, no.~POPL, pp.~1--29, 2021.
+
+\bibitem{yang2021tensat}
+Y.~Yang, P.~Phothilimthana, Y.~Wang, M.~Willsey, S.~Roy, and J.~Pienaar, ``Equality saturation for tensor graph superoptimization,'' in \emph{MLSys}, 2021.
+
+\bibitem{liu2022atl}
+A.~Liu, G.~Bernstein, A.~Chlipala, and J.~Ragan-Kelley, ``Verified tensor-program optimization via high-level scheduling rewrites,'' \emph{Proc.\ ACM Program.\ Lang.}, vol.~6, no.~POPL, pp.~1--28, 2022.
+
+\bibitem{higham2002accuracy}
+N.~J. Higham, \emph{Accuracy and Stability of Numerical Algorithms}, 2nd~ed., SIAM, 2002.
+
+\bibitem{ieee754_2019}
+IEEE, ``IEEE Standard for Floating-Point Arithmetic (IEEE Std 754-2019),'' IEEE Computer Society, 2019.
+
+\bibitem{demoura2021lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{CADE-28}, LNCS vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{demoura2008z3}
+L.~de~Moura and N.~Bj{\o}rner, ``Z3: An efficient SMT solver,'' in \emph{TACAS}, LNCS vol.~4963, Springer, 2008, pp.~337--340.
+
+\bibitem{endres2026reltaylor}
+J.~D. Endres, ``RelTaylor-FP: Proof-Carrying IEEE-754 Verification and Automated EFT Numerical Repair,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25274884.
+
+\bibitem{endres2026dredeglog}
+J.~D. Endres, ``DRED-Egglog: Decremental E-Graph Maintenance with Formal Lean~4 Soundness,'' Zenodo, 2026, doi:10.5281/zenodo.25168015.
+
+\bibitem{endres2026kernelguard}
+J.~D. Endres, ``KernelGuard: Static Data-Race-Free Barrier Verification (\texttt{WF1}--\texttt{WF5}) for GPU Shared-Memory Kernels,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25271728.
+
+\bibitem{endres2026einsumcert}
+J.~D. Endres, ``EinsumCert (\texttt{v1.0.0}): Proof-Carrying E-Graph Einsum \& Tensor-Layout Compiler,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25314299.
+\end{thebibliography}
+}
+
+\balance
+\end{document}

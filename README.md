@@ -10,6 +10,8 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar II · Silicon & ML](https://jordanendres.com/systems) · `Neural & Tensor Compilers` · Related: [`codeccert-frontier`](https://github.com/inSeas0n/codeccert-frontier) · [`dred-egglog`](https://github.com/inSeas0n/dred-egglog) · [`kernelguard-frontier`](https://github.com/inSeas0n/kernelguard-frontier) · [`certflow-frontier`](https://github.com/inSeas0n/certflow-frontier) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
 <!-- fleet:constellation:end -->
 
+> **Preprint (7 pp, CC-BY-4.0):** [Monograph & BibTeX](https://jordanendres.com/papers/einsumcert-frontier) · [Preprint PDF](https://jordanendres.com/papers/einsumcert-frontier.pdf) · TeX in [`paper/`](paper/main.tex)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25314299.svg)](https://doi.org/10.5281/zenodo.25314299)
 
 # EinsumCert v1.0.0 — Proof-Carrying E-Graph Einsum & Tensor-Layout Compiler
