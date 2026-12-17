@@ -1,6 +1,6 @@
 name = "EinsumCert"
 version = "1.0.0"
-defaultTargets = ["EinsumCert"]
+defaultTargets = ["EinsumCert", "Challenge"]
 
 moreLeanArgs = [
   "-DwarningAsError=true",
@@ -11,3 +11,6 @@ moreLeanArgs = [
 
 [[lean_lib]]
 name = "EinsumCert"
+
+[[lean_lib]]
+name = "Challenge"

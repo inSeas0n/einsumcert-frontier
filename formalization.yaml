@@ -1,0 +1,309 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "EinsumCert: Proof-Carrying E-Graph Einsum & Tensor-Layout Compiler"
+  description: >-
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice) formalization proving all five
+    core theorem families of EinsumCert (T1-T5, 28 audited headline theorems, 55 total audited
+    public theorems across 5 modules): named-tensor IR shape positivity and exact multilinear
+    commutativity, associativity (EC1), expand, and permutation laws (T1), witnessed contraction-tree
+    e-graph rewrite step and multi-step trace soundness, positive FLOP cost accounting, and
+    constructive BUG1/expand-collapse refutations (T2), hierarchical tiled layout injectivity and
+    in-bounds safety (EC3a, BUG3), power-of-two bit-word XOR bank-swizzle involutive bijection and
+    conflict elimination vs non-power-of-two collision (EC3b), and masked AVX-512F non-multiple tail
+    exactness vs unmasked garbage bleed (EC4, BUG4) (T3), RelTaylor-FP outward rational reassociation
+    triangle envelopes and badge soundness vs IEEE-754 FP32 cancellation witness (EC2, BUG2) and
+    static sm_89 KernelGuard WF1-WF5 RAW+WAR barrier DRF vs missing WAR barrier race (EC5, BUG5)
+    (T4), and constructive non-vacuity inhabitation witnesses (T5). Restated and axiom-pinned in
+    lean/Challenge.lean (28 audited theorems, strictly <= {propext, Quot.sound} with 9 zero-axiom,
+    14 propext-only, and 5 [propext, Quot.sound], 0 Classical.choice, 0 sorryAx, 0 native_decide),
+    independently replayed end-to-end across 5 kernels (Lean 4.37.0, leanchecker-paranoid,
+    nanoda_bin, con-leche, con-ron) and paired with 10 failing negative controls (lean/neg/).
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT AND CC0-1.0"
+
+classification:
+  arxiv:
+    - "cs.PL"
+    - "cs.LO"
+    - "cs.MS"
+    - "cs.AR"
+  msc2020:
+    - "68N20"
+    - "68V15"
+    - "68V20"
+    - "65G50"
+    - "15A69"
+
+sources:
+  - title: "EinsumCert: A Proof-Carrying E-Graph Einsum and Tensor-Layout Compiler with Pure-Init Lean 4.37.0 Semantics, RelTaylor-FP Reassociation Envelopes, and Zero-FMA AVX-512F Micro-Kernels"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://doi.org/10.5281/zenodo.25314299"
+    type: "article"
+    location: "Section 2 (Theorems 1-3 and Table 1 Complete Formal Verification Inventory)"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: "Concept DOI: https://doi.org/10.5281/zenodo.25314298; manuscript source at paper/main.tex."
+
+related_formalizations:
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with Patrick Hayden's Palomar minimal-import Challenge.lean,
+      formalization.yaml (v0.4), and comparator.json verification convention (arXiv:2611.21749);
+      mathematically independent proof-carrying tensor-compiler development using Pure-Init
+      Lean 4.37.0 with zero Mathlib and zero Classical.choice.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon xHigh"
+      framework: "Antigravity"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning, 10/10 failing negative controls, 11/11 Z3 5.5.0 symbolic proofs, and agy-verify 5-kernel replay"
+      cost:
+        hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
+  notes: >-
+    Research direction, proof architecture, and verification gates were directed and reviewed by
+    Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; all Lean 4.37.0 theorems,
+    negative controls, Z3 symbolic checks, and independent external kernel replays
+    (leanchecker-paranoid, nanoda_bin, con-leche, con-ron) were independently machine-checked.
+    Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or
+    officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature
+    Portfolio.
+
+status:
+  scope: >-
+    Covers 9 positive Pure-Init Lean 4.37.0 files (5 core modules in lean/EinsumCert/,
+    EinsumCert.lean umbrella, Challenge.lean, VerifyAxioms.lean, and EmitGoldenVectors.lean;
+    55 audited public theorems total, 0 sorry, 0 Classical.choice, 0 Mathlib) and 10 failing
+    negative controls (lean/neg/). The minimal-import Challenge.lean audits 28 curated headline
+    theorems across T1-T5 (9 zero-axiom, 14 propext-only, 5 in {propext, Quot.sound};
+    0 Classical.choice, 0 sorryAx, 0 native_decide).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "lake -d lean build && agy-verify publish-audit --repo einsumcert-frontier --paranoid --palomar-ready --pretty"
+  main_results:
+    - declaration: "EinsumCert.ShapeMap.numel_pos"
+      file: "lean/EinsumCert/NamedTensorIR.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.contract_comm"
+      file: "lean/EinsumCert/NamedTensorIR.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.contract_assoc"
+      file: "lean/EinsumCert/NamedTensorIR.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.expand_contract_comm"
+      file: "lean/EinsumCert/NamedTensorIR.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.permute_preserves_eval"
+      file: "lean/EinsumCert/NamedTensorIR.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.validStep_sound"
+      file: "lean/EinsumCert/EGraphRewriteCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.trace_preserves_denotation"
+      file: "lean/EinsumCert/EGraphRewriteCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.contractionFlops_pos"
+      file: "lean/EinsumCert/EGraphRewriteCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.costImprovement_preserves_semantics"
+      file: "lean/EinsumCert/EGraphRewriteCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.bug1_hadamard_factorization_unsound"
+      file: "lean/EinsumCert/EGraphRewriteCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.expand_collapse_unsound"
+      file: "lean/EinsumCert/EGraphRewriteCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.tiledLayout_injective"
+      file: "lean/EinsumCert/LayoutAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.tiledLayout_inBounds"
+      file: "lean/EinsumCert/LayoutAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.bug3_stride_overlap_witness"
+      file: "lean/EinsumCert/LayoutAlgebra.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.xorSwizzle_involutive"
+      file: "lean/EinsumCert/LayoutAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.xorSwizzle_bank_distinct"
+      file: "lean/EinsumCert/LayoutAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.non_pow2_xor_swizzle_collision"
+      file: "lean/EinsumCert/LayoutAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.avx512_masked_dot_exact"
+      file: "lean/EinsumCert/LayoutAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.bug4_unmasked_tail_corrupts"
+      file: "lean/EinsumCert/LayoutAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.reassociation_triangle_envelope"
+      file: "lean/EinsumCert/ReassociationErrorAndSchedule.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.reltaylor_envelope_badge_sound"
+      file: "lean/EinsumCert/ReassociationErrorAndSchedule.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.bug2_fp32_cancellation_witness"
+      file: "lean/EinsumCert/ReassociationErrorAndSchedule.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.wf_implies_full_pipeline_drf"
+      file: "lean/EinsumCert/ReassociationErrorAndSchedule.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.canonicalSm89Schedule_wf"
+      file: "lean/EinsumCert/ReassociationErrorAndSchedule.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.bug5_missing_war_barrier_race"
+      file: "lean/EinsumCert/ReassociationErrorAndSchedule.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.witness_egraph_trace_cost_drop"
+      file: "lean/EinsumCert/InhabitationAndRefinement.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.witness_avx512_k120_tail"
+      file: "lean/EinsumCert/InhabitationAndRefinement.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "EinsumCert.witness_kernelguard_sm89"
+      file: "lean/EinsumCert/InhabitationAndRefinement.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    All 28 audited T1-T5 headline theorems in lean/Challenge.lean (and all 55 public theorems in
+    lean/VerifyAxioms.lean) are 100% constructive Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx,
+    0 Classical.choice, 0 native_decide, 0 bv_decide, 0 grind), with 9 zero-axiom theorems, 14
+    propext-only theorems, and 5 theorems in {propext, Quot.sound} in the untouched published
+    v1.0.0 proof modules. Native IEEE-754 binary32 (FPSort(8, 24)) reassociation cancellation
+    (BUG2) and two-phase SMT anti-vacuity checks (EC1-EC5 + BUG1-BUG5) are verified separately by
+    Z3 5.5.0 (11/11 in proofs/symbolic/verify_einsumcert_z3.py), while compiled zero-FMA C++20/
+    AVX-512F machine code, static zero-header sm_89 CUDA bundles, 12/12 3-way golden-vector parity
+    (Cohort A), Ryzen 7 9800X3D benchmarks (Cohort B), and 12/12 red-team checks (Cohort C) in
+    artifacts/phase1_report.json are separately SHA-256 sealed and not claimed as Lean theorems.
+
+review:
+  status: "author-verified"
+  notes: >-
+    Verified end-to-end via Pure-Init Lean 4.37.0 Lake build (19 jobs, 0 sorry, 0 warnings),
+    strict Challenge.lean #guard_msgs exact axiom pinning (28/28 theorems <= {propext, Quot.sound},
+    0 Classical.choice), full VerifyAxioms.lean audit (55/55 theorems), isolated temp-dir T2-HN1
+    axiom-pollution rejection test, 10/10 failing negative controls (lean/neg/), targeted CPU-only
+    pytest suite (0 B GPU), and agy-verify publish-audit --paranoid --palomar-ready --check-ux
+    passing all 5 kernels (lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche,
+    con-ron).
+
+alignment:
+  namespace: "EinsumCert"
+  statements:
+    - source: "Paper Theorem 1a (Named-Tensor IR & Exact Multilinear Denotational Semantics; EC1)"
+      lean: "EinsumCert.{ShapeMap.numel_pos,contract_comm,contract_assoc,expand_contract_comm,permute_preserves_eval}"
+      file: "lean/EinsumCert/NamedTensorIR.lean"
+      status: "Proved"
+    - source: "Paper Theorem 1b (Witnessed E-Graph Rewrite Soundness, Positive FLOP Cost & BUG1/Expand Refutations)"
+      lean: "EinsumCert.{validStep_sound,trace_preserves_denotation,contractionFlops_pos,costImprovement_preserves_semantics,bug1_hadamard_factorization_unsound,expand_collapse_unsound}"
+      file: "lean/EinsumCert/EGraphRewriteCert.lean"
+      status: "Proved"
+    - source: "Paper Theorem 2 (Hierarchical Tiled Layouts, Power-of-2 XOR Bank-Swizzle Bijections & Masked AVX-512F Tails; EC3a/EC3b/EC4, BUG3/BUG4)"
+      lean: "EinsumCert.{tiledLayout_injective,tiledLayout_inBounds,bug3_stride_overlap_witness,xorSwizzle_involutive,xorSwizzle_bank_distinct,non_pow2_xor_swizzle_collision,avx512_masked_dot_exact,bug4_unmasked_tail_corrupts}"
+      file: "lean/EinsumCert/LayoutAlgebra.lean"
+      status: "Proved"
+    - source: "Paper Theorem 3 (RelTaylor-FP Outward Rational Reassociation Envelopes & Static sm_89 KernelGuard WF1-WF5 DRF; EC2/EC5, BUG2/BUG5)"
+      lean: "EinsumCert.{reassociation_triangle_envelope,reltaylor_envelope_badge_sound,bug2_fp32_cancellation_witness,wf_implies_full_pipeline_drf,canonicalSm89Schedule_wf,bug5_missing_war_barrier_race}"
+      file: "lean/EinsumCert/ReassociationErrorAndSchedule.lean"
+      status: "Proved"
+    - source: "Paper Table 1 Module 5 (Constructive Non-Vacuity Inhabitation Witnesses)"
+      lean: "EinsumCert.{witness_egraph_trace_cost_drop,witness_avx512_k120_tail,witness_kernelguard_sm89}"
+      file: "lean/EinsumCert/InhabitationAndRefinement.lean"
+      status: "Proved"
