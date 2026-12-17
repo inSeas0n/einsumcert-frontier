@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -45,13 +46,40 @@ def build_avx512_dll(
     out_dll: Path | None = None,
     vcvars_bat: Path | None = None,
 ) -> Path:
-    """Compile `csrc/einsumcert_kernels.cpp` into `einsumcert_kernels.dll` via VS 2022."""
+    """Compile `csrc/einsumcert_kernels.cpp` into `einsumcert_kernels.dll` (MSVC or g++)."""
     src = src_path or _DEFAULT_SRC_PATH
     dll = out_dll or default_dll_path()
+    dll.parent.mkdir(parents=True, exist_ok=True)
+    if os.name != "nt":
+        compiler = shutil.which("g++") or shutil.which("clang++")
+        if not compiler:
+            raise EinsumError("No C++20 compiler found (g++/clang++)")
+        proc = subprocess.run(
+            [
+                compiler,
+                "-O2",
+                "-std=c++20",
+                "-ffp-contract=off",
+                "-shared",
+                "-fPIC",
+                str(src),
+                "-o",
+                str(dll),
+            ],
+            cwd=str(_REPO_ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise EinsumError(
+                f"POSIX C++20 build failed (rc={proc.returncode}):\n{proc.stdout}\n{proc.stderr}"
+            )
+        return dll
     vcvars = vcvars_bat or _DEFAULT_VCVARS
     if not vcvars.exists():
         raise EinsumError(f"VS 2022 BuildTools vcvars64.bat not found at {vcvars}")
-    dll.parent.mkdir(parents=True, exist_ok=True)
     obj = dll.with_suffix(".obj")
 
     # Emit a temporary .bat so Windows cmd /c never strips outer quotes around Program Files (x86)

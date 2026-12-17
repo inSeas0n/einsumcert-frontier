@@ -1,3 +1,15 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+    <img alt="einsumcert-frontier — Verified Results Overview" src="assets/hero-light.svg" width="100%">
+  </picture>
+</p>
+
+<!-- fleet:constellation:start -->
+> **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar II · Silicon & ML](https://jordanendres.com/systems) · `Neural & Tensor Compilers` · Related: [`codeccert-frontier`](https://github.com/inSeas0n/codeccert-frontier) · [`dred-egglog`](https://github.com/inSeas0n/dred-egglog) · [`kernelguard-frontier`](https://github.com/inSeas0n/kernelguard-frontier) · [`certflow-frontier`](https://github.com/inSeas0n/certflow-frontier) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
+<!-- fleet:constellation:end -->
+
 # EinsumCert v1.0.0 — Proof-Carrying E-Graph Einsum & Tensor-Layout Compiler
 
 **EinsumCert** is a proof-carrying e-graph einsum and tensor-layout compiler unifying **Pure-`Init` Lean `4.37.0` mechanized semantics**, **witnessed contraction-tree equality saturation**, **bijective hierarchical tiled & XOR-swizzled layouts**, **`RelTaylor-FP` outward rational floating-point reassociation envelopes**, **zero-FMA C++20/AVX-512F masked-tail micro-kernels**, **static zero-header `sm_89` CUDA + `KernelGuard` `WF1`–`WF5` DRF schedule emission**, and a **1-line drop-in `einsumcert.einsum(...)` / `contract_expression(...)` shim** (`numpy`, `opt_einsum`-compatible, optional `torch`).
